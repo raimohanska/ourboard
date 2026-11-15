@@ -1,7 +1,7 @@
 #root.board-container {
     > .content-container > .tool-layer {
         margin: 0;
-        z-index: $z-index-menu;
+        z-index: 400000010;
         position: absolute;
         pointer-events: none;
         width: 100%;
@@ -20,7 +20,7 @@
         }
 
         .toolbar {
-            border: 2px solid $off-board-color;
+            border: 2px solid var(--color-background);
             box-shadow: 0px 2px 6px 0px #00263a0f;
             display: inline-block;
             background: white;
@@ -40,9 +40,9 @@
                     margin-right: 0.5em;
                 }
                 text-decoration: none;
-                color: $black;
+                color: var(--color-text);
             }
-            @media (max-width: $narrow-screen-breakpoint) {
+            @media (max-width: 700px) {
                 display: none;
             }
         }
@@ -65,11 +65,11 @@
                 top: 3rem;
                 left: 50%;
                 transform: translateX(-50%);
-                @media (max-width: $narrow-screen-breakpoint) {
-                    top: $header-height;
+                @media (max-width: 700px) {
+                    top: var(--header-height);
                     width: 100%;
                     justify-content: center;
-                    height: $fixed-toolbar-height;
+                    height: var(--fixed-toolbar-height);
                     border-radius: 0;
                     border: none;
                 }
@@ -82,7 +82,7 @@
                 align-items: center;
                 position: relative;
                 margin: 0 0.2em 0.2em;
-                @media (max-width: $narrow-screen-breakpoint) {
+                @media (max-width: 700px) {
                     margin: 0 0.1em 0.2em;
                 }
                 .text {
@@ -100,14 +100,14 @@
                 }
                 &.active {
                     .icon {
-                        background: #f4f4f6;
+                        background: var(--color-background);
                     }
                 }
             }
 
             .duplicate {
                 .notouch & {
-                    @media (max-width: $narrow-screen-breakpoint) {
+                    @media (max-width: 700px) {
                         display: none;
                     }
                 }
@@ -121,7 +121,7 @@
 
             .tool.undo,
             .tool.redo {
-                @media (min-width: $non-narrow-screen-breakpoint) {
+                @media (min-width: 701px) {
                     display: none;
                 }
                 .notouch & {
@@ -210,7 +210,7 @@
             left: 1em;
             bottom: 1.5em;
             padding-bottom: 0.2em;
-            @media (max-width: $narrow-screen-breakpoint) {
+            @media (max-width: 700px) {
                 display: none;
             }
         }
@@ -220,7 +220,7 @@
             font-size: 1.5em;
             right: 0;
             top: 100%;
-            color: #00263a;
+            color: var(--color-text);
             left: 0;
             padding: 0.3em;
 
@@ -248,7 +248,7 @@
             box-sizing: content-box;
             border-bottom-width: 3rem;
             min-width: 6rem;
-            @media (max-width: $narrow-screen-breakpoint) {
+            @media (max-width: 700px) {
                 display: none;
             }
             .content {
@@ -256,13 +256,13 @@
                 .viewarea {
                     display: inline-block;
                     position: absolute;
-                    border: 1px solid $black;
+                    border: 1px solid var(--color-text);
                 }
                 .item {
                     display: inline-block;
                     position: absolute;
-                    background: $link-color;
-                    border: 2px solid $link-color;
+                    background: var(--color-primary);
+                    border: 2px solid var(--color-primary);
                     &.container {
                         opacity: 0.5;
                     }

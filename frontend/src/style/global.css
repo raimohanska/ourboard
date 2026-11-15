@@ -1,6 +1,7 @@
+/* Element defaults and the shared icon class, imported into the base layer so component styles override them. */
 html {
-    font-family: $font-family;
-    color: $black;
+    font-family: var(--font-family);
+    color: var(--color-text);
     font-size: 16px;
 }
 
@@ -11,7 +12,7 @@ html {
 }
 
 a {
-    color: $link-color;
+    color: var(--color-primary);
     cursor: pointer;
 }
 
@@ -38,15 +39,15 @@ input[type="text"] {
 
 textarea {
     font-size: 1rem;
-    font-family: $font-family;
+    font-family: var(--font-family);
 }
 
 button {
     cursor: pointer;
     font-size: 1rem;
 
-    border: 1px solid $orange;
-    color: $orange;
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
     border-radius: 6px;
     margin: 0;
     width: auto;
@@ -73,8 +74,8 @@ button {
     }
 
     &:disabled {
-        border-color: $disabled-color;
-        color: $disabled-color;
+        border-color: var(--color-disabled);
+        color: var(--color-disabled);
     }
 }
 
@@ -86,10 +87,24 @@ body {
 
 select {
     border: 0;
-    border-bottom: 1px solid $black;
-    font: 0.7em $font-family;
+    border-bottom: 1px solid var(--color-text);
+    font: 0.7em var(--font-family);
 
     &:focus {
         outline: 0;
+    }
+}
+
+/* An inline icon sized by the current font size. Add `disabled` to grey it out and ignore clicks. */
+.icon {
+    display: inline-block;
+    width: 1em;
+    min-width: 1em;
+    height: 1em;
+    background-size: contain;
+    background-repeat: no-repeat;
+    &.disabled {
+        pointer-events: none;
+        color: var(--color-disabled);
     }
 }

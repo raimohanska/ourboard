@@ -1,5 +1,5 @@
 #root.dashboard {
-    background-color: #f4f4f6;
+    background-color: var(--color-background);
     display: flex;
     align-items: center;
 
@@ -56,7 +56,7 @@
         background: white;
         border-radius: 11px;
         a {
-            color: $orange;
+            color: var(--color-accent);
         }
     }
     ul {

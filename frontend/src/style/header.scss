@@ -9,16 +9,16 @@
     white-space: nowrap;
     border-bottom: 2px solid #e7e8e8;
     font-size: 0.8em;
-    z-index: $z-index-top-menu;
+    z-index: 400000011;
     padding: 0 0.8em;
-    height: $header-height;
+    height: var(--header-height);
     width: 100%;
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;
     background: #fffffff8;
-    color: $black;
+    color: var(--color-text);
 
-    @media (max-width: $narrow-screen-breakpoint) {
+    @media (max-width: 700px) {
         border-bottom: none;
     }
 
@@ -37,7 +37,7 @@
         align-items: center;
         a {
             display: none;
-            @media (max-width: $narrow-screen-breakpoint) {
+            @media (max-width: 700px) {
                 display: flex;
                 align-items: center;
                 .icon {
@@ -45,7 +45,7 @@
                     margin-right: 0.5em;
                 }
                 text-decoration: none;
-                color: $black;
+                color: var(--color-text);
             }
         }
     }
@@ -77,7 +77,7 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        @media (max-width: $narrow-screen-breakpoint) {
+        @media (max-width: 700px) {
             .other-users,
             .offline-status {
                 display: none;

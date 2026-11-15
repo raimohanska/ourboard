@@ -21,16 +21,3 @@
         }
     }
 }
-
-.icon {
-    display: inline-block;
-    width: 1em;
-    min-width: 1em;
-    height: 1em;
-    background-size: contain;
-    background-repeat: no-repeat;
-    &.disabled {
-        pointer-events: none;
-        color: $disabled-color;
-    }
-}
