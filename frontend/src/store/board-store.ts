@@ -152,7 +152,8 @@ export function BoardStore(
                 const folded = foldActions(event, latest)
                 if (folded) {
                     // Replace top of stack with folded
-                    return [...b.slice(0, b.length - 1), folded] as any // TODO: can we get better types?
+                    // Folding two persistable events yields a persistable event
+                    return [...b.slice(0, b.length - 1), folded as PersistableBoardItemEvent]
                 }
             }
 

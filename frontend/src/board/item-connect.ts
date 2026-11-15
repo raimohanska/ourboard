@@ -47,7 +47,7 @@ export function startConnecting(
         const h = newConnectionCreator(board, focus, latestConnection, dispatch)
         currentConnectionHandler.set(h)
         focus.set({ status: "connection-adding" })
-        const toWatch = [currentConnectionHandler, toolController.tool, focus] as L.Property<any>[]
+        const toWatch: L.Property<unknown>[] = [currentConnectionHandler, toolController.tool, focus]
         const stop = L.merge(toWatch.map((p) => p.pipe(L.changes))).pipe(L.take(1, globalScope))
         const action = toolController.tool.get() === "line" ? "line" : "connect"
 

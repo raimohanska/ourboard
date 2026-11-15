@@ -48,30 +48,18 @@ export const ImageView = ({
             className="image"
             onClick={onClick}
             onTouchStart={onTouchStart}
-            ref={
-                itemDragToMove(
-                    id,
-                    board,
-                    focus,
-                    toolController,
-                    coordinateHelper,
-                    latestConnection,
-                    dispatch,
-                    false,
-                ) as any
-            }
+            ref={itemDragToMove(id, board, focus, toolController, coordinateHelper, latestConnection, dispatch, false)}
             style={L.view(
                 image,
-                (p: Image) =>
-                    ({
-                        top: 0,
-                        left: 0,
-                        transform: `translate(${p.x}em, ${p.y}em)`,
-                        height: p.height + "em",
-                        width: p.width + "em",
-                        zIndex: itemZIndex(p),
-                        position: "absolute",
-                    }) as any,
+                (p: Image): JSX.CSSProperties => ({
+                    top: 0,
+                    left: 0,
+                    transform: `translate(${p.x}em, ${p.y}em)`,
+                    height: p.height + "em",
+                    width: p.width + "em",
+                    zIndex: itemZIndex(p),
+                    position: "absolute",
+                }),
             )}
         >
             <img loading="lazy" src={L.view(image, (i) => assets.getAsset(i.assetId, i.src))} />

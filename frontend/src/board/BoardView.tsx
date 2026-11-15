@@ -277,7 +277,7 @@ export const BoardView = ({
 
     const items = L.view(L.view(board, "items"), Object.values, (items) => items.filter((i) => !i.hidden))
     const selectedItems = L.view(board, focus, (b, f) => getSelectedItems(b)(f))
-    const modalContent = L.atom<any>(null)
+    const modalContent = L.atom<JSX.Element | null>(null)
 
     L.interval(100, null, componentScope()).forEach(() => {
         if (window.scrollY !== 0 || window.scrollX !== 0) {

@@ -69,7 +69,7 @@ function BoardCRDT(
             }
         })
 
-    provider.on("status", (event: any) => {
+    provider.on("status", (event: { status: string }) => {
         console.log("YJS Provider status", boardId, event.status)
     })
 
@@ -96,7 +96,7 @@ export function CRDTStore(
     localBoardItemEvents: L.EventStream<PersistableBoardItemEvent>,
     sessionState: L.Property<UserSessionState>,
     getSocketRoot: () => string = getWebSocketRootUrl,
-    WebSocketPolyfill: WebSocketPolyfill = WebSocket as any,
+    WebSocketPolyfill: WebSocketPolyfill = WebSocket,
 ) {
     let boardCrdt = L.atom<BoardCRDT | undefined>(undefined)
 

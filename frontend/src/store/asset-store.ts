@@ -29,7 +29,7 @@ export function assetStore(
         })
     }
 
-    function uploadAsset(file: File): Promise<[AssetId, Promise<AssetURL>]> {
+    function uploadAsset(file: Blob): Promise<[AssetId, Promise<AssetURL>]> {
         return new Promise((resolve, reject) => {
             const reader = new FileReader()
             reader.readAsDataURL(file)

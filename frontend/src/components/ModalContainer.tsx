@@ -1,7 +1,7 @@
 import { Fragment, h } from "harmaja"
 import * as L from "lonna"
 
-export function ModalContainer({ content }: { content: L.Atom<any> }) {
+export function ModalContainer({ content }: { content: L.Atom<JSX.Element | null> }) {
     const stopPropagation = (e: JSX.KeyboardEvent) => {
         e.stopPropagation() // To prevent propagating to higher handlers which, for instance prevent defaults for backspace
     }

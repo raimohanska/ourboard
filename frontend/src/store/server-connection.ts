@@ -6,6 +6,10 @@ import { sleep } from "../../../common/src/sleep"
 
 export type Dispatch = (e: UIEvent) => void
 
+export interface BoardWindow extends Window {
+    forceOffline?: L.Atom<boolean>
+}
+
 const SERVER_EVENTS_BUFFERING_MILLIS = 20
 
 export type ServerConnection = ReturnType<typeof GenericServerConnection>
@@ -31,10 +35,12 @@ export function BrowserSideServerConnection(boardId: L.Property<string | undefin
     return GenericServerConnection(socketAddress, documentHidden, (s) => new WebSocket(s))
 }
 
+type ClientSocket = Pick<WebSocket, "addEventListener" | "send" | "close">
+
 export function GenericServerConnection(
     initialSocketAddress: L.Property<string>,
     documentHidden: L.Property<boolean>,
-    createSocket: (address: string) => WebSocket,
+    createSocket: (address: string) => ClientSocket,
 ) {
     const serverEvents = L.bus<EventFromServer>()
     const bufferedServerEvents = serverEvents.pipe(
@@ -49,7 +55,7 @@ export function GenericServerConnection(
     const connectionStatus = L.atom<ConnectionStatus>("connecting")
     const forceOffline = L.atom<boolean>(false)
     let currentSocketAddress: string | undefined = undefined
-    let socket: WebSocket | null = null
+    let socket: ClientSocket | null = null
     initialSocketAddress.forEach((newAddress) => {
         currentSocketAddress = newAddress
         newSocket()
@@ -153,7 +159,8 @@ export function GenericServerConnection(
     }
     const sentUIEvents = L.bus<UIEvent>()
     if (typeof window !== "undefined") {
-        ;(window as any).forceOffline = forceOffline
+        const boardWindow: BoardWindow = window
+        boardWindow.forceOffline = forceOffline
     }
 
     return {

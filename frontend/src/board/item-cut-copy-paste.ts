@@ -150,7 +150,7 @@ export function cutCopyPasteHandler(
     focus: L.Atom<BoardFocus>,
     coordinateHelper: BoardCoordinateHelper,
     dispatch: Dispatch,
-    uploadImageFile: (file: File) => Promise<void>,
+    uploadImageFile: (file: Blob) => Promise<void>,
 ) {
     const clipboardEventHandler = (e: ClipboardEvent) => {
         const currentFocus = focus.get()

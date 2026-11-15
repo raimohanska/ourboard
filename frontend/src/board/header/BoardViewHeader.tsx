@@ -29,7 +29,7 @@ export function BoardViewHeader({
     accessLevel: L.Property<AccessLevel>
     sessionState: L.Property<UserSessionState>
     dispatch: Dispatch
-    modalContent: L.Atom<any>
+    modalContent: L.Atom<JSX.Element | null>
     eventsFromServer: L.EventStream<EventFromServer>
     viewRect: L.Property<Rect>
     online: L.Property<boolean>

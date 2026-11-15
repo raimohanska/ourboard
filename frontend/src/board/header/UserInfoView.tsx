@@ -15,7 +15,7 @@ export const UserInfoView = ({
     state: L.Property<UserSessionState>
     usersOnBoard: L.Property<UserSessionInfo[]>
     dispatch: Dispatch
-    modalContent: L.Atom<any>
+    modalContent: L.Atom<JSX.Element | null>
 }) => {
     const pictureURL = L.view(state, (s) => (s.status === "logged-in" ? s.picture : undefined))
     usersOnBoard

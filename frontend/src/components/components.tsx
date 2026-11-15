@@ -2,7 +2,9 @@ import * as H from "harmaja"
 import * as L from "lonna"
 import { h } from "harmaja"
 
-export const TextInput = (props: { value: L.Atom<string> } & any) => {
+export const TextInput = (
+    props: { value: L.Atom<string | undefined> } & Omit<JSX.IntrinsicElements["input"], "value">,
+) => {
     return (
         <input
             {...{
@@ -17,7 +19,7 @@ export const TextInput = (props: { value: L.Atom<string> } & any) => {
     )
 }
 
-export const TextArea = (props: { value: L.Atom<string> } & any) => {
+export const TextArea = (props: { value: L.Atom<string> } & Omit<JSX.IntrinsicElements["textarea"], "value">) => {
     return (
         <textarea
             {...{

@@ -184,23 +184,26 @@ export function boardScrollAndZoomHandler(
 
     let scaleStart: number | null = null
 
-    function onGestureStart(e: any) {
+    // Safari's non-standard GestureEvent isn't in the DOM typings
+    type GestureEvent = Event & { scale?: unknown }
+
+    function onGestureStart(e: GestureEvent) {
         e.preventDefault()
-        const scale = typeof e.scale === "number" && (e.scale as number)
+        const scale = typeof e.scale === "number" && e.scale
         if (scale) {
             scaleStart = (zoom.get().quickZoom * zoom.get().zoom) / scale
         }
     }
 
-    function onGestureChange(e: any) {
+    function onGestureChange(e: GestureEvent) {
         e.preventDefault()
-        const scale = typeof e.scale === "number" && (e.scale as number)
+        const scale = typeof e.scale === "number" && e.scale
         if (scale && scaleStart) {
             adjustZoom({ setZoom: scale * scaleStart }, "preserveCursor")
         }
     }
 
-    function onGestureEnd(e: any) {
+    function onGestureEnd(e: GestureEvent) {
         onGestureChange(e)
         scaleStart = null
     }

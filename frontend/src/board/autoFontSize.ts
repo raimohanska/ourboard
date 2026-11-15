@@ -148,12 +148,13 @@ export function autoFontSize(
     )
 }
 
+let textDimensionsCanvas: HTMLCanvasElement | undefined
+
 export function getTextDimensions(text: string, font: string): Dimensions {
     // if given, use cached canvas for better performance
     // else, create new canvas
-    var gtw: any = getTextDimensions
-    if (!gtw.canvas) gtw.canvas = document.createElement("canvas")
-    var canvas: HTMLCanvasElement = gtw.canvas
+    if (!textDimensionsCanvas) textDimensionsCanvas = document.createElement("canvas")
+    var canvas: HTMLCanvasElement = textDimensionsCanvas
     var context = canvas.getContext("2d")!
     context.font = font
     var metrics = context.measureText(text)
