@@ -81,7 +81,7 @@ test.describe("Basic board functionality", () => {
 
         testWithBothBoardTypes("Duplicate a container with child items", async ({ board }) => {
             const container = await board.createArea(100, 200, "Container")
-            const text = await board.createText(150, 250, "text")
+            await board.createText(150, 250, "text")
             await board.selectItems(container)
             await container.press("Control+d")
             const clonedText = board.getText("text").nth(1)
@@ -92,8 +92,8 @@ test.describe("Basic board functionality", () => {
             const board = await navigateToNewBoard(page, browser)
             const container = await board.createArea(100, 200, "Top")
             await board.dragSelectionBottomCorner(550, 550)
-            const container2 = await board.createArea(110, 220, "Middle")
-            const text = await board.createText(150, 250, "Bottom")
+            await board.createArea(110, 220, "Middle")
+            await board.createText(150, 250, "Bottom")
             await board.selectItems(container)
             await container.press("Control+d")
             const clonedText = board.getText("Bottom").nth(1)
@@ -104,7 +104,7 @@ test.describe("Basic board functionality", () => {
     test.skip("Copy, paste and cut", async ({ page, browser }) => {
         // TODO: not sure how to trigger native copy, paste events
         const board = await navigateToNewBoard(page, browser)
-        const monoids = await board.createNoteWithText(100, 200, "Monoids")
+        await board.createNoteWithText(100, 200, "Monoids")
         await page.keyboard.press("Control+c", {})
         await board.clickOnBoard({ x: 500, y: 300 })
         await page.keyboard.press("Control+v")
@@ -166,7 +166,7 @@ test.describe("Basic board functionality", () => {
 
     test("Edit note text", async ({ page, browser }) => {
         const board = await navigateToNewBoard(page, browser)
-        const monoids = await board.createNoteWithText(100, 200, "Monoids")
+        await board.createNoteWithText(100, 200, "Monoids")
         const semigroups = await board.createNoteWithText(200, 200, "Semigroups")
 
         await test.step("Change text", async () => {
@@ -189,7 +189,7 @@ test.describe("Basic board functionality", () => {
     })
 
     testWithBothBoardTypes("Edit area text", async ({ board, page }) => {
-        const monoids = await board.createArea(100, 200, "Monoids")
+        await board.createArea(100, 200, "Monoids")
         const semigroups = await board.createArea(500, 200, "Semigroups")
 
         await test.step("Change text", async () => {

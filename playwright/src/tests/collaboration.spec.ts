@@ -121,7 +121,7 @@ test.describe("Two simultaneous users", () => {
         const monoids = await user1Page.createText(100, 200, "Monoids")
         const dashboard = await user1Page.goToDashBoard()
         await dashboard.createNewBoard({ boardName: "Another board" })
-        const semigroups = await user1Page.createArea(500, 200, "Semigroups")
+        await user1Page.createArea(500, 200, "Semigroups")
         await user1Page.goToDashBoard()
         await dashboard.goToBoard(boardName1)
         await expect(monoids).toBeVisible()

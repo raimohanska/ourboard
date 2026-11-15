@@ -29,7 +29,7 @@ test.describe("Board access policy", () => {
                         },
                     },
                 })
-                const { id, accessToken } = await response.json()
+                const { id } = await response.json()
                 return await navigateToBoard(page, browser, id)
             })
 
@@ -52,7 +52,7 @@ test.describe("Board access policy", () => {
                         },
                     },
                 })
-                const { id, accessToken } = await response.json()
+                const { id } = await response.json()
                 return await navigateToBoard(page, browser, id)
             })
 

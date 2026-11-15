@@ -56,7 +56,6 @@ export function BoardPage(page: Page, browser: Browser) {
     }
 
     async function getElementPosition(item: Locator) {
-        const scPos = assertNotNull(await scrollContainer.boundingBox())
         const clientPos = assertNotNull(await item.boundingBox())
         return await clientToElementPos({
             clientX: clientPos.x + clientPos.width / 2,
