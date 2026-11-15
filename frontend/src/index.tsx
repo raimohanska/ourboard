@@ -10,6 +10,7 @@ import { BoardNavigation } from "./board-navigation"
 import { BoardView } from "./board/BoardView"
 import { IS_TOUCHSCREEN } from "./board/touchScreen"
 import { DashboardView } from "./dashboard/DashboardView"
+import { isEmbedded } from "./embedding"
 import { assetStore } from "./store/asset-store"
 import boardLocalStore from "./store/board-local-store"
 import { BoardState, BoardStore } from "./store/board-store"
@@ -45,7 +46,7 @@ const App = () => {
         .forEach(recentBoards.storeRecentBoard)
 
     return (
-        <div className={IS_TOUCHSCREEN ? "touch" : "notouch"}>
+        <div data-touch={IS_TOUCHSCREEN} data-embedded={isEmbedded()}>
             {L.view(page, (page) => {
                 switch (page.page) {
                     case "Board":

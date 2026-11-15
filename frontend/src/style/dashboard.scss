@@ -19,7 +19,7 @@
         z-index: 2;
         max-width: min(30em, 100vw);
         margin: 4em 1em 0;
-        .touch & {
+        [data-touch="true"] & {
             width: 95vw;
         }
     }
@@ -83,7 +83,7 @@
             visibility: hidden;
             text-decoration: none;
         }
-        .notouch & li:hover,
+        [data-touch="false"] & li:hover,
         &.edit li {
             .remove {
                 visibility: visible;
@@ -117,7 +117,7 @@
                 margin-left: 1rem;
             }
 
-            .touch & {
+            [data-touch="true"] & {
                 flex-direction: column;
                 align-items: flex-start;
                 input {

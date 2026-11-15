@@ -15,7 +15,6 @@ import {
 import { isFirefox } from "../components/browser"
 import { ModalContainer } from "../components/ModalContainer"
 import { onClickOutside } from "../components/onClickOutside"
-import { isEmbedded } from "../embedding"
 import { AssetStore } from "../store/asset-store"
 import { isNotNull } from "../../../common/src/isNotNull"
 import { BoardStore, Dispatch } from "../store/board-store"
@@ -267,10 +266,7 @@ export const BoardView = ({
         "will-change": "transform, fontSize",
     })
 
-    const className = L.view(
-        boardAccessStatus,
-        (status) => `board-container ${isEmbedded() ? "embedded" : ""} ${status}`,
-    )
+    const className = L.view(boardAccessStatus, (status) => `board-container ${status}`)
 
     const items = L.view(L.view(board, "items"), Object.values, (items) => items.filter((i) => !i.hidden))
     const selectedItems = L.view(board, focus, (b, f) => getSelectedItems(b)(f))

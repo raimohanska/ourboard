@@ -9,7 +9,7 @@
         }
     }
 
-    &.embedded {
+    [data-embedded="true"] & {
         header,
         .navigation-toolbar,
         .zoom-toolbar,
@@ -97,7 +97,7 @@
                 display: block;
                 width: 10px;
                 height: 10px;
-                .touch & {
+                [data-touch="true"] & {
                     width: max(0.8rem, min(1.5rem, 1em));
                     height: max(0.8rem, min(1.5rem, 1em));
                 }
@@ -365,7 +365,7 @@
 
         > * {
             font-size: 1rem;
-            .touch & {
+            [data-touch="true"] & {
                 font-size: 1.7rem;
             }
         }

@@ -106,7 +106,7 @@
             }
 
             .duplicate {
-                .notouch & {
+                [data-touch="false"] & {
                     @media (max-width: 700px) {
                         display: none;
                     }
@@ -124,12 +124,12 @@
                 @media (min-width: 701px) {
                     display: none;
                 }
-                .notouch & {
+                [data-touch="false"] & {
                     @media (max-width: 422px) {
                         display: none;
                     }
                 }
-                .touch & {
+                [data-touch="true"] & {
                     @media (max-width: 374px) {
                         display: none;
                     }
@@ -137,12 +137,12 @@
             }
 
             .tool.redo {
-                .notouch & {
+                [data-touch="false"] & {
                     @media (max-width: 500px) {
                         display: none;
                     }
                 }
-                .touch & {
+                [data-touch="true"] & {
                     @media (max-width: 554px) {
                         display: none;
                     }
@@ -150,12 +150,12 @@
             }
 
             .new-item.container {
-                .notouch & {
+                [data-touch="false"] & {
                     @media (max-width: 374px) {
                         display: none;
                     }
                 }
-                .touch & {
+                [data-touch="true"] & {
                     @media (max-width: 326px) {
                         display: none;
                     }
@@ -163,12 +163,12 @@
             }
 
             .new-item.text {
-                .notouch & {
+                [data-touch="false"] & {
                     @media (max-width: 326px) {
                         display: none;
                     }
                 }
-                .touch & {
+                [data-touch="true"] & {
                     @media (max-width: 278px) {
                         display: none;
                     }
@@ -224,7 +224,7 @@
             left: 0;
             padding: 0.3em;
 
-            .touch & {
+            [data-touch="true"] & {
                 display: none;
             }
         }
