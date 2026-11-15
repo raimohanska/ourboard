@@ -24,7 +24,7 @@ export const boardHistoryGet = route
         }),
     )
 
-function streamingJSONBody(fieldName: string, generator: (callback: (item: any) => void) => Promise<void>) {
+function streamingJSONBody(fieldName: string, generator: (callback: (item: unknown) => void) => Promise<void>) {
     return streamingBody(async (stream) => {
         // Due to memory concerns we fetch board histories from DB as chunks, so this API
         // response must also be chunked

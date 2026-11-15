@@ -80,7 +80,7 @@ const readSyncMessage = (
     encoder: encoding.Encoder,
     doc: WSSharedDoc,
     readOnly = false,
-    transactionOrigin: any,
+    transactionOrigin: unknown,
 ) => {
     const messageType = decoding.readVarUint(decoder)
     switch (messageType) {

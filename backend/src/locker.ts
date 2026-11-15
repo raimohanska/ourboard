@@ -5,7 +5,7 @@ import { WsWrapper } from "./ws-wrapper"
 
 const LOCK_TTL_SECONDS = 10
 
-export function Locks(onChange: (locks: ItemLocks) => any) {
+export function Locks(onChange: (locks: ItemLocks) => void) {
     const locks = AutoExpiringMap<string>(LOCK_TTL_SECONDS).onChange(onChange)
 
     return {

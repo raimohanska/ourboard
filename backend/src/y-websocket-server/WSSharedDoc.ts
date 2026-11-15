@@ -54,7 +54,7 @@ export class WSSharedDoc extends Y.Doc {
         }
         this.awareness.on("update", awarenessChangeHandler)
 
-        const updateHandler = (update: Uint8Array, _origin: any, doc: WSSharedDoc) => {
+        const updateHandler = (update: Uint8Array, _origin: unknown, doc: WSSharedDoc) => {
             const encoder = encoding.createEncoder()
             encoding.writeVarUint(encoder, messageSync)
             syncProtocol.writeUpdate(encoder, update)
@@ -72,7 +72,7 @@ export class WSSharedDoc extends Y.Doc {
             this.closeConn(conn)
         }
         try {
-            conn.send(m, (err: any) => {
+            conn.send(m, (err?: Error) => {
                 err != null && this.closeConn(conn)
             })
         } catch (e) {

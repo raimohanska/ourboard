@@ -196,7 +196,12 @@ type StreamingBoardEventCallback = (chunk: BoardHistoryEntry[]) => void
 
 // Due to memory concerns we fetch board histories from DB as chunks,
 // which are currently implemented as sort of a poor-man's observable
-function streamingBoardEventsQuery(text: string, values: any[], client: PoolClient, cb: StreamingBoardEventCallback) {
+function streamingBoardEventsQuery(
+    text: string,
+    values: unknown[],
+    client: PoolClient,
+    cb: StreamingBoardEventCallback,
+) {
     return new Promise((resolve, reject) => {
         const query = new QueryStream(text, values)
         const stream = client.query(query)

@@ -34,7 +34,7 @@ export async function initDB(backendDir: string = ".") {
     console.log("Completed database migrations")
 
     return {
-        onEvent: async (eventNames: string[], cb: (n: pg.Notification) => any) => {
+        onEvent: async (eventNames: string[], cb: (n: pg.Notification) => void) => {
             const client = await connectionPool.connect()
             eventNames.map((e) => client.query(`LISTEN ${e}`))
             client.on("notification", cb)
