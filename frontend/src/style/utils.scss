@@ -6,18 +6,3 @@
     opacity: 0.3;
     pointer-events: none;
 }
-
-.checkbox {
-    display: flex;
-    cursor: pointer;
-    width: 100%;
-    min-width: 1em;
-    gap: 1em;
-
-    > .icon {
-        background-image: url(../img/unchecked-checkbox.png);
-        &.checked {
-            background-image: url(../img/checked-checkbox.png);
-        }
-    }
-}

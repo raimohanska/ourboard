@@ -294,13 +294,11 @@ export function BoardPage(page: Page, browser: Browser) {
             }
         },
         async setNickname(nickname: string) {
-            await page
-                .locator(".user-info .icon")
-                .or(page.locator(".user-info .nickname"))
-                .first()
-                .click({ force: true })
-            await page.locator(".user-info .nickname input").fill(nickname)
-            await page.locator(".user-info button").click()
+            const nicknameInput = page.getByTestId("nickname-input")
+            // The dialog may already be open, and it comes first in the DOM
+            await page.locator(".user-info .icon").or(nicknameInput).first().click({ force: true })
+            await nicknameInput.fill(nickname)
+            await page.getByRole("button", { name: "Done" }).click()
         },
         contextMenu: ContextMenu(page),
         async deleteIndexedDb() {

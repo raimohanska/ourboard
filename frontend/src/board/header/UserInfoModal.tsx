@@ -4,6 +4,7 @@ import { TextInput } from "../../components/components"
 import { signIn, signOut } from "../../google-auth"
 import { Dispatch } from "../../store/board-store"
 import { canLogin, LoggingInServer, UserSessionState } from "../../store/user-session-store"
+import styles from "./UserInfoModal.module.css"
 
 export const UserInfoModal = ({
     state,
@@ -15,7 +16,7 @@ export const UserInfoModal = ({
     dismiss: () => void
 }) => {
     return (
-        <span className="user-info">
+        <span>
             <h2>Welcome to OurBoard</h2>
             {L.view(
                 state,
@@ -26,26 +27,21 @@ export const UserInfoModal = ({
                             return null
                         case "logged-in":
                             return (
-                                <div className="logged-in">
+                                <div>
                                     <p>
                                         You're signed in as{" "}
-                                        <span className="name">
-                                            {L.view(state, (s) => (s as LoggingInServer).name)}
-                                        </span>{" "}
-                                        ({L.view(state, (s) => (s as LoggingInServer).email)}).
+                                        <span>{L.view(state, (s) => (s as LoggingInServer).name)}</span> (
+                                        {L.view(state, (s) => (s as LoggingInServer).email)}).
                                     </p>
                                     <p>
-                                        <a className="login" onClick={signOut}>
-                                            Sign out
-                                        </a>{" "}
-                                        to access the board anonymously.
+                                        <a onClick={signOut}>Sign out</a> to access the board anonymously.
                                     </p>
                                 </div>
                             )
                         default:
                             return (
-                                <div className="anonymous">
-                                    <p className="nickname">
+                                <div>
+                                    <p>
                                         <span>Select nickname to be shown to others</span>
                                         <NicknameEditor {...{ state, dispatch }} />
                                     </p>
@@ -54,12 +50,8 @@ export const UserInfoModal = ({
                                         canLogin,
                                         (show) =>
                                             show && (
-                                                <p className="sign-in">
-                                                    Or{" "}
-                                                    <a className="login" onClick={signIn}>
-                                                        sign in
-                                                    </a>{" "}
-                                                    using your Google account.
+                                                <p>
+                                                    Or <a onClick={signIn}>sign in</a> using your Google account.
                                                 </p>
                                             ),
                                     )}
@@ -69,7 +61,9 @@ export const UserInfoModal = ({
                 },
             )}
             <p>
-                <button onClick={dismiss}>Done</button>
+                <button className={styles.done} onClick={dismiss}>
+                    Done
+                </button>
             </p>
         </span>
     )
@@ -81,5 +75,5 @@ const NicknameEditor = ({ state, dispatch }: { state: L.Property<UserSessionStat
         dispatch({ action: "nickname.set", nickname })
     })
 
-    return <TextInput value={nicknameAtom} />
+    return <TextInput value={nicknameAtom} className={styles.nickname} data-test="nickname-input" />
 }
