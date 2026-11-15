@@ -4,7 +4,6 @@ import _ from "lodash"
 import * as L from "lonna"
 import { Board, EventFromServer, ServerConfig } from "../../common/src/domain"
 import "./style/index.css"
-import "./app.scss"
 import { isNotNull } from "../../common/src/isNotNull"
 import { BoardNavigation } from "./board-navigation"
 import { BoardView } from "./board/BoardView"
@@ -46,7 +45,7 @@ const App = () => {
         .forEach(recentBoards.storeRecentBoard)
 
     return (
-        <div data-touch={IS_TOUCHSCREEN} data-embedded={isEmbedded()}>
+        <div id="root" data-touch={IS_TOUCHSCREEN} data-embedded={isEmbedded()}>
             {L.view(page, (page) => {
                 switch (page.page) {
                     case "Board":

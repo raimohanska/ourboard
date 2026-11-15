@@ -58,6 +58,7 @@ import { startConnecting } from "./item-connect"
 import { emptySet } from "../../../common/src/sets"
 import { installZoomKeyboardShortcuts } from "./zoom-shortcuts"
 import { itemHideContentsHandler } from "./item-hide-contents"
+import styles from "./BoardView.module.css"
 
 const emptyNote = newNote("")
 
@@ -266,8 +267,6 @@ export const BoardView = ({
         "will-change": "transform, fontSize",
     })
 
-    const className = L.view(boardAccessStatus, (status) => `board-container ${status}`)
-
     const items = L.view(L.view(board, "items"), Object.values, (items) => items.filter((i) => !i.hidden))
     const selectedItems = L.view(board, focus, (b, f) => getSelectedItems(b)(f))
     const modalContent = L.atom<JSX.Element | null>(null)
@@ -281,7 +280,7 @@ export const BoardView = ({
         }
     })
     return (
-        <div id="root" className={className} data-status={boardAccessStatus}>
+        <div className={styles.container} data-status={boardAccessStatus}>
             <ModalContainer content={modalContent} />
             <BoardViewHeader
                 {...{
@@ -296,11 +295,13 @@ export const BoardView = ({
                     online: L.view(boardStore.state, (s) => s.status === "online"),
                 }}
             />
-            <div className="content-container" ref={containerElement.set}>
-                <div className="scroll-container" ref={scrollElement.set}>
-                    <div className="border-container" style={borderContainerStyle}>
+            <div className={styles.contentContainer} ref={containerElement.set}>
+                <div className={styles.scrollContainer} data-test="scroll-container" ref={scrollElement.set}>
+                    <div className={styles.borderContainer} style={borderContainerStyle}>
                         <div
-                            className={L.view(tool, (t) => "board " + t)}
+                            className={styles.board}
+                            data-test="board"
+                            data-tool={tool}
                             draggable={isFirefox ? L.view(focus, (f) => f.status !== "editing") : true}
                             ref={boardElement.set}
                             onClick={onClick}

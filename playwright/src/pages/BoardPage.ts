@@ -28,12 +28,12 @@ export const semiUniqueId = () => {
 
 export type BoardPage = ReturnType<typeof BoardPage>
 export function BoardPage(page: Page, browser: Browser) {
-    const board = page.locator(".online .board")
+    const board = page.locator('[data-status="online"] [data-test="board"]')
     const boardName = page.getByTestId("board-name").locator("[contenteditable]")
     const newNoteOnPalette = page.getByTestId("palette-new-note")
     const newTextOnPalette = page.getByTestId("palette-new-text")
     const newContainerOnPalette = page.getByTestId("palette-new-container")
-    const scrollContainer = page.locator(`div [class="scroll-container"]`)
+    const scrollContainer = page.getByTestId("scroll-container")
     async function waitForThrottle() {
         await sleep(50) // for UI throttling to take effect
     }
@@ -45,13 +45,11 @@ export function BoardPage(page: Page, browser: Browser) {
     }
 
     async function itemToClientPos(itemPos: { x: number; y: number }) {
-        const scrollContainer = page.locator(`div [class="scroll-container"]`)
         const scPos = assertNotNull(await scrollContainer.boundingBox())
         return { clientX: itemPos.x + scPos.x, clientY: itemPos.y + scPos.y }
     }
 
     async function clientToElementPos(clientPos: { clientX: number; clientY: number }) {
-        const scrollContainer = page.locator(`div [class="scroll-container"]`)
         const scPos = assertNotNull(await scrollContainer.boundingBox())
         return { x: Math.round(clientPos.clientX - scPos.x), y: Math.round(clientPos.clientY - scPos.y) }
     }
@@ -83,9 +81,9 @@ export function BoardPage(page: Page, browser: Browser) {
             await moveMouseTo(itemPos)
             await element.dispatchEvent("dragstart", await itemToClientPos(itemPos))
             await element.dispatchEvent("drag")
-            page.locator(`.online .board`).dispatchEvent("dragover", await itemToClientPos(itemPos))
+            await board.dispatchEvent("dragover", await itemToClientPos(itemPos))
             await moveMouseTo({ x, y })
-            page.locator(`.online .board`).dispatchEvent("dragover", await itemToClientPos({ x, y }))
+            await board.dispatchEvent("dragover", await itemToClientPos({ x, y }))
             await waitForThrottle()
             await element.dispatchEvent("drag")
             await element.dispatchEvent("dragend")
@@ -158,7 +156,7 @@ export function BoardPage(page: Page, browser: Browser) {
         async createNoteWithText(x: number, y: number, text: string) {
             return await test.step("Create note " + text, async () => {
                 await createNew(this.newNoteOnPalette, x, y)
-                const elt = page.locator(".note.selected .editable")
+                const elt = page.locator('[data-test="item-note"][data-selected="true"] [contenteditable]')
                 await expect(elt).toBeVisible()
                 await elt.fill(text)
                 await page.keyboard.press("Escape")
@@ -172,7 +170,7 @@ export function BoardPage(page: Page, browser: Browser) {
             return await test.step("Create text " + text, async () => {
                 await createNew(this.newTextOnPalette, x, y)
                 await this.getText("HELLO")
-                    .locator(".text")
+                    .getByTestId("item-text-editor")
                     .click({ position: { x: 5, y: 5 } })
                 await page.keyboard.press("Delete")
                 await page.keyboard.press("Delete")
@@ -189,7 +187,7 @@ export function BoardPage(page: Page, browser: Browser) {
         async createArea(x: number, y: number, text: string) {
             return await test.step("Create area " + text, async () => {
                 await createNew(this.newContainerOnPalette, x, y)
-                await this.getArea("Unnamed area").locator(".text").dblclick()
+                await this.getArea("Unnamed area").getByTestId("item-text-editor").dblclick()
                 await page.locator("*:focus").fill(text)
                 await expect(this.getArea(text)).toBeVisible()
                 const result = this.getArea(text)
@@ -201,17 +199,17 @@ export function BoardPage(page: Page, browser: Browser) {
             await dragElementOnBoard(item, x, y)
         },
         async dragSelectionBottomCorner(x: number, y: number) {
-            const bottomCorner = board.locator(".corner-resize-drag.bottom.right")
+            const bottomCorner = board.getByTestId("resize-handle-bottom-right")
             await dragElementOnBoard(bottomCorner, x, y)
         },
         getNote(name: string) {
-            return page.locator(`.board > .note`).filter({ hasText: name })
+            return page.getByTestId("item-note").filter({ hasText: name })
         },
         getText(name: string) {
-            return page.locator(`.board > .text`).filter({ hasText: name })
+            return page.getByTestId("item-text").filter({ hasText: name })
         },
         getArea(name: string) {
-            return page.locator(`.board > .container`).filter({ hasText: name })
+            return page.getByTestId("item-container").filter({ hasText: name })
         },
         async assertItemPosition(item: Locator, x: number, y: number) {
             return await test.step(`Assert item position at (${x}, ${y})`, async () => {
@@ -235,31 +233,24 @@ export function BoardPage(page: Page, browser: Browser) {
             return await getElementPosition(item)
         },
         async assertItemColor(item: Locator, color: string) {
-            await expect(item.locator(".shape")).toHaveCSS("background-color", color)
+            await expect(item.getByTestId("item-shape")).toHaveCSS("background-color", color)
         },
 
         async changeItemText(item: Locator, text: string, { readOnly = false } = {}) {
             await item.click()
-            await item.locator(".text").dblclick()
+            const editor = item.getByTestId("item-text-editor")
+            await editor.dblclick()
             if (!readOnly) {
                 // The editor gets focus and selects the old text after a timeout.
-                await expect(item.locator(".text [contenteditable=true]:focus")).toHaveCount(1)
+                await expect(editor.locator("[contenteditable=true]:focus")).toHaveCount(1)
             }
             await page.keyboard.type(text)
         },
         async assertSelected(item: Locator, selected: boolean = true) {
-            if (selected) {
-                await expect(item).toHaveClass(/selected/)
-            } else {
-                await expect(item).not.toHaveClass(/selected/)
-            }
+            await expect(item).toHaveAttribute("data-selected", String(selected))
         },
         async assertLocked(item: Locator, locked: boolean = true) {
-            if (locked) {
-                await expect(item).toHaveClass(/locked/)
-            } else {
-                await expect(item).not.toHaveClass(/locked/)
-            }
+            await expect(item).toHaveAttribute("data-locked", String(locked))
         },
         async clickOnBoard(position: { x: number; y: number }) {
             await scrollContainer.click({ position })

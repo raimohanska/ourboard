@@ -6,6 +6,8 @@ import { BoardFocus } from "./board-focus"
 import { Dispatch } from "../store/board-store"
 import { itemDragToMove } from "./item-dragmove"
 import { ToolController } from "./tool-selection"
+import { cx } from "../components/cx"
+import styles from "./DragBorder.module.css"
 
 type Position = "left" | "right" | "top" | "bottom"
 
@@ -39,6 +41,6 @@ export const DragBorder = ({
         const ref = (e: HTMLElement) =>
             itemDragToMove(id, board, focus, toolController, coordinateHelper, latestConnection, dispatch, false)(e)
 
-        return <span ref={ref} draggable={true} className={`edge-drag ${position}`} />
+        return <span ref={ref} draggable={true} className={cx(styles.edge, styles[position])} />
     }
 }
