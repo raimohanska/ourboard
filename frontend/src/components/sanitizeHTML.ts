@@ -32,7 +32,6 @@ const sanitizeConfig = {
         },
     },
 }
-const html = `<h1>HELLO</h1> world <b>BOLD</b> <i>ITALIC</i> <script>alert("LOL")</script>`
 
 export function isURL(str: string) {
     var urlRegex =

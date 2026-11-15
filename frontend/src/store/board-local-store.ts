@@ -41,8 +41,6 @@ function getStorageKey(boardId: string) {
     return BOARD_STORAGE_KEY_PREFIX + boardId
 }
 
-const maxLocalStoredHistory = 1000 // TODO: limit history to this, using snapshotting
-
 async function storeBoardState(newState: LocalStorageBoard): Promise<void> {
     activeBoardState = newState
     storeThrottled(activeBoardState)

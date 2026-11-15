@@ -14,7 +14,6 @@ export const UserInfoModal = ({
     dispatch: Dispatch
     dismiss: () => void
 }) => {
-    const pictureURL = L.view(state, (s) => (s.status === "logged-in" ? s.picture : undefined))
     return (
         <span className="user-info">
             <h2>Welcome to OurBoard</h2>

@@ -3,8 +3,6 @@ import { arrayToRecordById } from "../common/src/arrays"
 import { boardReducer } from "../common/src/board-reducer"
 import { Board, Item, Note, newNote } from "../common/src/domain"
 
-type Foo = Board
-
 function createRandomItems(count: number): Item[] {
     const items: Item[] = []
     for (let i = 0; i < count; i++) {

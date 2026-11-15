@@ -12,7 +12,6 @@ import {
     defaultBoardSize,
     isNote,
     isPersistableBoardItemEvent,
-    isText,
     newNote,
     newText,
 } from "../../common/src/domain"
@@ -82,7 +81,6 @@ function createTester(nickname: string, boardId: string) {
         if (event.action === "board.init" && "board" in event) {
             const boardAtInit = event.board
             const notes = Object.values(boardAtInit.items).filter(isNote)
-            const texts = Object.values(boardAtInit.items).filter(isText)
             setInterval(() => {
                 counter += increment
                 const position = add(center, {

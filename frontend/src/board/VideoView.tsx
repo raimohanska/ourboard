@@ -34,7 +34,7 @@ export const VideoView = ({
     dispatch: Dispatch
     assets: AssetStore
 }) => {
-    const { selected, onClick, onTouchStart } = itemSelectionHandler(
+    const { onClick, onTouchStart } = itemSelectionHandler(
         id,
         "video",
         focus,
@@ -44,7 +44,6 @@ export const VideoView = ({
         latestConnection,
         dispatch,
     )
-    const tool = toolController.tool
     return (
         <span
             className="video"
