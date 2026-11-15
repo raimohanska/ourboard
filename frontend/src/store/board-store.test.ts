@@ -17,6 +17,7 @@ import {
 import { UserSessionState } from "./user-session-store"
 import { LocalStorageBoard } from "./board-local-store"
 import { sleep } from "../../../common/src/sleep"
+import { isNotNull } from "../../../common/src/isNotNull"
 import { mkBootStrapEvent } from "../../../common/src/migration"
 import * as WebSocket from "ws"
 
@@ -339,7 +340,7 @@ async function initBoardStore({
         serverSideHistory: BoardHistoryEntry[],
     ) {
         const initAtSerial = joinRequest.initAtSerial
-        if (initAtSerial != undefined) {
+        if (isNotNull(initAtSerial)) {
             serverEvents.push({
                 action: "board.init.diff",
                 first: true,

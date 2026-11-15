@@ -3,6 +3,7 @@ import * as L from "lonna"
 import { globalScope } from "lonna"
 import { addOrReplaceEvent, foldActions } from "../../../common/src/action-folding"
 import { assertNotNull } from "../../../common/src/assertNotNull"
+import { isNotNull } from "../../../common/src/isNotNull"
 import { boardReducer } from "../../../common/src/board-reducer"
 import {
     AccessLevel,
@@ -183,7 +184,7 @@ export function BoardStore(
                 return redoStack.pop(state, undoStack)
             } else if (isPersistableBoardItemEvent(event)) {
                 try {
-                    if (event.serial == undefined) {
+                    if (!isNotNull(event.serial)) {
                         // No serial == is local event.
                         if (!canWrite(state.accessLevel)) return state
                         redoStack.clear()
