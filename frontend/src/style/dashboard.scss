@@ -2,8 +2,6 @@
     background-color: #f4f4f6;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    font-size: 16px;
 
     .sponsor {
         position: fixed;
@@ -65,12 +63,6 @@
         list-style-type: none;
         padding: 0;
         margin: 0;
-        .templates {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: space-between;
-        }
     }
 
     .user-content {
@@ -84,12 +76,6 @@
         }
         &.filtered h2 a.edit {
             display: none;
-        }
-        .search {
-            input {
-                outline: none;
-                margin-bottom: 1em;
-            }
         }
         .remove {
             margin-left: 0.5em;
@@ -165,11 +151,6 @@
 }
 
 .board-access-editor {
-    [type="checkbox"] {
-        margin-left: 0;
-        margin-right: 0.5em;
-    }
-
     button {
         height: 2rem;
         min-width: 8rem;
@@ -179,10 +160,6 @@
     .domain-restrict-details {
         margin-left: 2.5em;
         margin-top: 1em;
-        > label {
-            margin-bottom: 1em;
-            display: block;
-        }
         .allow-public-read {
             margin-top: 1em;
             margin-left: -2.5em;

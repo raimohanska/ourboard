@@ -114,7 +114,6 @@
             }
             .youlink {
                 opacity: 0.5;
-                font-size: "0.8em";
             }
             &:hover {
                 .pop-up {
@@ -122,10 +121,6 @@
                 }
             }
         }
-    }
-
-    @media (max-width: 1024px) {
-        font-size: 0.8rem;
     }
 
     .user-info {
@@ -155,8 +150,5 @@
                 width: 2em;
             }
         }
-    }
-    > * {
-        color: $black;
     }
 }

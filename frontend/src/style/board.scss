@@ -4,25 +4,14 @@
     display: flex;
     flex-direction: column;
     &:not(.online, .offline) {
-        header .controls,
-        > .content-container > .scroll-container > .border-container > .board,
-        header #board-info,
-        .tool-layer {
-            .board-tool,
-            > .history {
-                @extend .disabled-interaction;
-            }
-        }
-        > .minimap {
-            display: none;
+        .tool-layer .board-tool {
+            @extend .disabled-interaction;
         }
     }
 
     &.embedded {
-        font-size: 100%;
         header,
         .navigation-toolbar,
-        .history,
         .zoom-toolbar,
         .undo-redo-toolbar,
         .minimap {
@@ -30,9 +19,6 @@
         }
         > .content-container > .scroll-container {
             overflow: hidden; /* no scroll */
-            .border-container {
-                padding: 0;
-            }
         }
     }
 
@@ -199,36 +185,14 @@
 
         .note {
             @extend .item;
-            font-family: $font-family-note;
-            text-align: center;
 
             &.locked {
-                opacity: 0.5;
-            }
-
-            small {
-                display: block;
-                font-size: 0.3em;
-            }
-            .author {
-                z-index: -1;
-                font-family: $font-family;
-                position: absolute;
-                font-size: 0.5em;
-                bottom: 0.2em;
-                right: 0.2em;
-                white-space: nowrap;
-                overflow: hidden;
-                max-width: 100%;
                 opacity: 0.5;
             }
         }
 
         > .text {
             @extend .item;
-            box-shadow: none;
-            align-items: flex-start;
-            justify-content: flex-start;
 
             > .shape {
                 border: none !important;
@@ -295,8 +259,6 @@
         .container {
             @extend .item;
             cursor: initial;
-            align-items: flex-start;
-            justify-content: flex-start;
 
             > .text {
                 margin-left: 0.5em;
@@ -323,9 +285,6 @@
             img {
                 width: 100%;
                 height: 100%;
-            }
-            &.locked {
-                opacity: 0.5;
             }
         }
 
@@ -359,7 +318,6 @@
                 transform: rotate(-35deg);
                 display: block;
                 width: 0px;
-                height: 0 px;
                 border-left: 5px solid transparent;
                 border-right: 5px solid transparent;
                 border-bottom: 10px solid $link-color;
@@ -406,9 +364,6 @@
             border: 1px solid #cccccc;
             border-radius: 2px;
             background: white;
-            &.hidden {
-                display: none;
-            }
             display: grid;
             grid-column-gap: 0.5em;
             grid-row-gap: 0.5em;
