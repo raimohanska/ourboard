@@ -6,9 +6,9 @@ type QuillWithSelection = Quill & { selection: { savedRange: { index: number; le
 
 export default class PasteLinkOverText {
     constructor(quill: Quill) {
-        quill.clipboard.addMatcher(Node.TEXT_NODE, (node, delta) => {
+        quill.clipboard.addMatcher(Node.TEXT_NODE, (node: Text, delta) => {
             if (typeof node.data !== "string") {
-                return undefined as any // This is how it was written
+                return delta
             }
 
             const url = node.data
