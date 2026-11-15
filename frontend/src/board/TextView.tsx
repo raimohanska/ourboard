@@ -6,7 +6,7 @@ import { HTMLEditableSpan } from "../components/HTMLEditableSpan"
 import { Dispatch } from "../store/board-store"
 import { autoFontSize } from "./autoFontSize"
 import { BoardCoordinateHelper } from "./board-coordinates"
-import { BoardFocus, getSelectedItemIds } from "./board-focus"
+import { BoardFocus } from "./board-focus"
 import { contrastingColor } from "./contrasting-color"
 import { ToolController } from "./tool-selection"
 
@@ -39,7 +39,6 @@ export function TextView({
         dispatch({ action: "item.update", boardId: board.get().id, items: [{ id, text }] }),
     )
     const showCoords = false
-    const focused = L.view(focus, (f) => getSelectedItemIds(f).has(id))
 
     const setEditing = (e: boolean) => {
         if (toolController.tool.get() === "connect") return // Don't switch to editing in middle of connecting
@@ -55,7 +54,6 @@ export function TextView({
         item,
         L.view(item, (i) => (i.fontSize ? i.fontSize : 1)),
         L.view(item, "text"),
-        focused,
         coordinateHelper,
         element,
     )

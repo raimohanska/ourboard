@@ -79,7 +79,7 @@ export const ToolSelector = ({ toolController }: { toolController: ToolControlle
                     name: "line",
                     tooltip: "Line tool",
                     currentTool: tool,
-                    svg: (c) => (
+                    svg: () => (
                         <svg viewBox="0 0 24 24">
                             <path fill-rule="evenodd" d="M4 11h16v2H4z"></path>
                         </svg>
@@ -109,7 +109,7 @@ const ToolIcon = ({
             onClick={selectTool}
             onTouchStart={selectTool}
         >
-            <span className="icon">{L.view(currentTool, (s) => svg(black))}</span>
+            <span className="icon">{L.view(currentTool, () => svg(black))}</span>
             <span className="text">{capitalize(name)}</span>
         </span>
     )

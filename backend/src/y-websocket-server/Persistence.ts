@@ -19,6 +19,6 @@ export function createLevelDbPersistence(persistenceDir: string): Persistence {
                 ldb.storeUpdate(docName, update)
             })
         },
-        writeState: async (docName, ydoc) => {},
+        writeState: async () => {},
     }
 }

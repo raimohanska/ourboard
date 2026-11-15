@@ -54,7 +54,7 @@ export class WSSharedDoc extends Y.Doc {
         }
         this.awareness.on("update", awarenessChangeHandler)
 
-        const updateHandler = (update: Uint8Array, origin: any, doc: WSSharedDoc) => {
+        const updateHandler = (update: Uint8Array, _origin: any, doc: WSSharedDoc) => {
             const encoder = encoding.createEncoder()
             encoding.writeVarUint(encoder, messageSync)
             syncProtocol.writeUpdate(encoder, update)

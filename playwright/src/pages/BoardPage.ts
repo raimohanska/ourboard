@@ -313,9 +313,9 @@ export function BoardPage(page: Page, browser: Browser) {
             await expect
                 .poll(async () => {
                     try {
-                        const databases = await page.evaluate(async (boardId) => {
+                        const databases = await page.evaluate(async () => {
                             return await indexedDB.databases()
-                        }, this.getBoardId())
+                        })
                         return databases
                     } catch {
                         console.warn("indexedDB.databases call failed. This is not supported in Firefox")

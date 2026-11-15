@@ -32,7 +32,6 @@ export function autoFontSize(
     item: L.Property<TextItem>,
     fontSize: L.Property<number>,
     text: L.Property<string>,
-    focused: L.Property<boolean>,
     coordinateHelper: BoardCoordinateHelper,
     element: L.Property<HTMLElement | null>,
     options: Partial<AutoFontSizeOptions> = {},

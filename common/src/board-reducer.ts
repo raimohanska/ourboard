@@ -604,7 +604,7 @@ function moveItems(board: Board, event: MoveItem, inplace: boolean) {
 
     const connectionMoves: Record<Id, ConnectionMove> = {}
     for (let connection of board.connections) {
-        const move = findConnectionMove(connection, itemMoves, itemsOnBoard)
+        const move = findConnectionMove(connection, itemMoves)
         if (move) {
             connectionMoves[connection.id] = move
         } else {
@@ -667,11 +667,7 @@ type Move = { xDiff: number; yDiff: number }
 type ItemMove = Move & { containerChanged: boolean; containerId: Id | undefined }
 type ConnectionMove = (Move & { ends: "both" }) | { ends: "one" }
 
-function findConnectionMove(
-    connection: Connection,
-    moves: Record<Id, Move>,
-    items: Record<string, Item>,
-): ConnectionMove | null {
+function findConnectionMove(connection: Connection, moves: Record<Id, Move>): ConnectionMove | null {
     const endPoints = [connection.to, connection.from]
     let move: Move | null = null
     let partial = false

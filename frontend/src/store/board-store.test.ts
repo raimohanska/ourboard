@@ -6,7 +6,6 @@ import {
     EventFromServer,
     UIEvent,
     EventWrapper,
-    Id,
     newBoard,
     newNote,
     Board,
@@ -297,12 +296,12 @@ async function initBoardStore({
     }
 
     const localStore = {
-        getInitialBoardState: async (boardId: Id): Promise<LocalStorageBoard | undefined> => {
+        getInitialBoardState: async (): Promise<LocalStorageBoard | undefined> => {
             return locallyStoredBoard
         },
-        clearBoardState: async (boardId: Id) => {},
+        clearBoardState: async () => {},
         clearAllPrivateBoards: async () => {},
-        storeBoardState: async (newState: LocalStorageBoard) => {},
+        storeBoardState: async () => {},
     }
 
     const store = BoardStore(boardId, connection, sessionInfo, localStore, WebSocket as any)

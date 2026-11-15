@@ -43,11 +43,11 @@ export const yWebSocketServer = new YWebSocketServer({
                 }
             }
 
-            ydoc.on("update", (update: Uint8Array, origin: any, doc: Y.Doc) => {
+            ydoc.on("update", (update: Uint8Array) => {
                 updateBoardCrdt(boardId, update)
             })
         },
-        writeState: async (docName, ydoc) => {
+        writeState: async () => {
             // TODO: needed?
         },
     },
