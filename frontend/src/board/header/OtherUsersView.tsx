@@ -5,6 +5,7 @@ import { Dispatch } from "../../store/board-store"
 import { UserSessionState } from "../../store/user-session-store"
 import { Rect } from "../../../../common/src/geometry"
 import { assertNotNull } from "../../../../common/src/assertNotNull"
+import styles from "./OtherUsersView.module.css"
 
 type OtherUsersViewProps = {
     usersOnBoard: L.Property<UserSessionInfo[]>
@@ -23,7 +24,8 @@ export const OtherUsersView = ({ usersOnBoard, dispatch, state, online, board, v
         if (status === "offline") {
             return (
                 <div
-                    className="offline-status"
+                    className={styles.offline}
+                    data-test="offline-status"
                     title="Keep on working! Your work will be synchronized with others', once we are connected to the server again."
                 >
                     Offline
@@ -33,11 +35,11 @@ export const OtherUsersView = ({ usersOnBoard, dispatch, state, online, board, v
             return null
         }
         return (
-            <div className="other-users">
+            <div className={styles.otherUsers}>
                 {L.view(usersOnBoard, (u) => u.length)} users
-                <div className="pop-up">
-                    <ul>
-                        <li>
+                <div className={styles.popUp}>
+                    <ul className={styles.list}>
+                        <li className={styles.bringAll}>
                             <a
                                 onClick={() =>
                                     dispatch({
@@ -57,9 +59,9 @@ export const OtherUsersView = ({ usersOnBoard, dispatch, state, online, board, v
                                 users.slice().sort((a, b) => a.nickname.localeCompare(b.nickname)),
                             )}
                             renderItem={(u) => (
-                                <li className="user">
+                                <li>
                                     {u.nickname}
-                                    <span className="youlink">
+                                    <span className={styles.you}>
                                         {u.sessionId === state.get().sessionId ? " (you)" : ""}
                                     </span>
                                 </li>

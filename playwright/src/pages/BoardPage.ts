@@ -29,7 +29,7 @@ export const semiUniqueId = () => {
 export type BoardPage = ReturnType<typeof BoardPage>
 export function BoardPage(page: Page, browser: Browser) {
     const board = page.locator(".online .board")
-    const boardName = page.locator("#board-name").locator(`[contentEditable]`)
+    const boardName = page.getByTestId("board-name").locator("[contenteditable]")
     const newNoteOnPalette = page.getByTestId("palette-new-note")
     const newTextOnPalette = page.getByTestId("palette-new-text")
     const newContainerOnPalette = page.getByTestId("palette-new-container")
@@ -296,7 +296,7 @@ export function BoardPage(page: Page, browser: Browser) {
         async setNickname(nickname: string) {
             const nicknameInput = page.getByTestId("nickname-input")
             // The dialog may already be open, and it comes first in the DOM
-            await page.locator(".user-info .icon").or(nicknameInput).first().click({ force: true })
+            await page.getByTestId("user-info-button").or(nicknameInput).first().click({ force: true })
             await nicknameInput.fill(nickname)
             await page.getByRole("button", { name: "Done" }).click()
         },
@@ -335,9 +335,9 @@ export function BoardPage(page: Page, browser: Browser) {
                 boardWindow.forceOffline.set(offline)
             }, offline)
             if (offline) {
-                await expect(page.locator(".offline-status")).toBeVisible()
+                await expect(page.getByTestId("offline-status")).toBeVisible()
             } else {
-                await expect(page.locator(".offline-status")).not.toBeVisible()
+                await expect(page.getByTestId("offline-status")).not.toBeVisible()
             }
         },
     }

@@ -281,7 +281,7 @@ export const BoardView = ({
         }
     })
     return (
-        <div id="root" className={className}>
+        <div id="root" className={className} data-status={boardAccessStatus}>
             <ModalContainer content={modalContent} />
             <BoardViewHeader
                 {...{
