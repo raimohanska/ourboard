@@ -1,0 +1,20 @@
+/* The look shared by the toolbars. In the base layer, so each toolbar's own styles override it. */
+@layer base {
+    .toolbar {
+        border: 2px solid var(--color-background);
+        box-shadow: 0px 2px 6px 0px #00263a0f;
+        display: inline-block;
+        background: white;
+        padding: 0.5em;
+        border-radius: 6px;
+    }
+
+    .button {
+        cursor: pointer;
+        position: relative;
+
+        &:not(:first-child) {
+            margin-left: 0.3em;
+        }
+    }
+}

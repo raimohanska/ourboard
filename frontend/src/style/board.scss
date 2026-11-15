@@ -3,34 +3,24 @@
     height: calc(100vh - 2em);
     display: flex;
     flex-direction: column;
-    &:not(.online, .offline) {
-        .tool-layer .board-tool {
-            @extend .disabled-interaction;
-        }
-    }
-
     [data-embedded="true"] & {
-        .navigation-toolbar,
-        .zoom-toolbar,
-        .undo-redo-toolbar,
-        .minimap {
-            display: none !important;
-        }
         > .content-container > .scroll-container {
             overflow: hidden; /* no scroll */
         }
     }
 
-    * {
-        box-sizing: border-box;
-        user-select: none;
-    }
+    @layer base {
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
 
-    *[contenteditable="true"] {
-        // Need this for safari
-        // https://developer.mozilla.org/en-US/docs/Web/CSS/user-select
-        -webkit-user-select: text;
-        user-select: text;
+        *[contenteditable="true"] {
+            // Need this for safari
+            // https://developer.mozilla.org/en-US/docs/Web/CSS/user-select
+            -webkit-user-select: text;
+            user-select: text;
+        }
     }
 
     > .content-container {

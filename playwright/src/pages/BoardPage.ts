@@ -126,7 +126,7 @@ export function BoardPage(page: Page, browser: Browser) {
         newNoteOnPalette,
         newTextOnPalette,
         newContainerOnPalette,
-        cloneButton: page.locator(".tool.duplicate"),
+        cloneButton: page.getByTitle("Clone selected item(s)"),
         getBoardId() {
             return assertNotNull(page.url().split("/").pop())
         },
@@ -146,7 +146,7 @@ export function BoardPage(page: Page, browser: Browser) {
             })
         },
         async assertStatusMessage(message: string) {
-            await expect(page.locator(".board-status-message")).toHaveText(message)
+            await expect(page.getByTestId("board-status-message")).toHaveText(message)
         },
         async cloneBoard() {
             await page.getByTitle("Make a copy").click()

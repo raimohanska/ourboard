@@ -3,6 +3,8 @@ import * as L from "lonna"
 import { Board, Item, newContainer, newSimilarNote, newText, Note } from "../../../../common/src/domain"
 import { BoardFocus } from "../board-focus"
 import { Tool } from "../tool-selection"
+import { cx } from "../../components/cx"
+import styles from "./MainToolBar.module.css"
 
 export const PaletteView = ({
     latestNote,
@@ -185,12 +187,20 @@ export const NewItem = ({
     }
     return (
         <span
-            className={L.view(tool, (t) => `new-item ${type} ${t === type ? "active" : ""}`)}
+            className={L.view(tool, (t) =>
+                cx(
+                    styles.tool,
+                    styles.newItem,
+                    type === "container" && styles.newContainer,
+                    type === "text" && styles.newText,
+                    t === type && styles.active,
+                ),
+            )}
             onClick={startAdd}
             onTouchStart={startAdd}
         >
             <span
-                className="icon"
+                className={cx("icon", styles.toolIcon)}
                 data-test={`palette-new-${type}`}
                 title={tooltip}
                 onDragEnd={onEndDrag}
@@ -198,7 +208,7 @@ export const NewItem = ({
             >
                 {svg()}
             </span>
-            <span className="text">{title}</span>
+            <span className={styles.toolLabel}>{title}</span>
         </span>
     )
 }
