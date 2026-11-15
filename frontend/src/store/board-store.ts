@@ -264,7 +264,7 @@ export function BoardStore(
         if (event.action === "board.join.denied") {
             state = { ...state, board: emptyBoard(event.boardId) }
             const loginStatus = sessionInfo.get().status
-            if (state.status !== "loading" && state.status != "joining") {
+            if (state.status !== "loading" && state.status !== "joining") {
                 console.error(`Got board.join.denied while in status ${state.status}`)
             }
             if (loginStatus === "logging-in-server") {
@@ -387,7 +387,7 @@ export function BoardStore(
                     return state
                 }
 
-                if (state.serverShadow.serial != event.initAtSerial)
+                if (state.serverShadow.serial !== event.initAtSerial)
                     throw Error(
                         `Trying to init at ${event.initAtSerial} with local serverShadow at ${state.serverShadow.serial}`,
                     )

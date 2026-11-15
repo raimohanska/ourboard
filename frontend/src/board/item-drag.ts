@@ -100,7 +100,7 @@ export function onBoardItemDrag(
             x: dragStart!.pageX,
             y: dragStart!.pageY,
         })
-        if (currentPos && currentPos.x == newPos.x && currentPos.y === newPos.y) {
+        if (currentPos && currentPos.x === newPos.x && currentPos.y === newPos.y) {
             return
         }
         currentPos = newPos

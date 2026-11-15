@@ -46,7 +46,7 @@ export async function fetchBoard(id: Id): Promise<BoardAndAccessTokens | null> {
     return await inTransaction(async (client) => {
         const started = new Date().getTime()
         const result = await client.query(selectBoardQuery, [id])
-        if (result.rows.length == 0) {
+        if (result.rows.length === 0) {
             return null
         } else {
             const snapshot = result.rows[0].content as Board
@@ -360,7 +360,7 @@ export async function storeEventHistoryBundle(
         throw Error("Assertion failed: folded events not expected on the server side.")
     }
     const firstSerial = events.length > 0 ? assertNotNull(events[0].serial) : null
-    if (events.length > 0 && events[events.length - 1].serial != lastSerial) {
+    if (events.length > 0 && events[events.length - 1].serial !== lastSerial) {
         throw Error("Serial mismatch between lastSerial and lastEvent.serial")
     }
     await client.query(

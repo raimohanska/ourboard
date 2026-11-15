@@ -113,7 +113,7 @@ export function autoFontSize(
                     let nextWordWidth = nextWord.width * sizeEm
                     maxWordWidth = Math.max(nextWordWidth, maxWordWidth)
                     let nextWordWidthWithSpacing =
-                        (lineWidth == 0 ? nextWord.width : nextWord.width + spaceCharSize.width) * sizeEm
+                        (lineWidth === 0 ? nextWord.width : nextWord.width + spaceCharSize.width) * sizeEm
                     let fitFactor = (lineWidth + nextWordWidthWithSpacing) / maxWidth
                     if (fitFactor > 1) {
                         // no more words for this line

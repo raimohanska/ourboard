@@ -83,14 +83,14 @@ export const ItemView = ({
     )
 
     function itemPadding(i: Item) {
-        if (i.type != "note") return undefined
+        if (i.type !== "note") return undefined
 
         const shape = getItemShape(i)
-        return shape == "diamond"
+        return shape === "diamond"
             ? `${i.width / 4}em`
-            : shape == "round"
+            : shape === "round"
               ? `${i.width / 8}em`
-              : shape == "square" || shape == "rect"
+              : shape === "square" || shape === "rect"
                 ? `${(i.fontSize || 1) / 3}em`
                 : undefined
     }

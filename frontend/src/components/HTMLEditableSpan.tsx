@@ -42,7 +42,7 @@ export const HTMLEditableSpan = (props: EditableSpanProps) => {
 
     L.combine(value.pipe(L.applyScope(componentScope())), editableElement, (v, e) => ({ v, e })).forEach(({ v, e }) => {
         if (!e) return
-        if (e.innerHTML != v) {
+        if (e.innerHTML !== v) {
             updateContent()
         }
     })

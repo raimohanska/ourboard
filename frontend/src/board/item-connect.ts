@@ -276,7 +276,7 @@ function findTarget(
 }
 
 function isConnected(b: Board, x: Item, y: Item, connectionToIgnore: Connection | null) {
-    return b.connections.some((c) => connectionToIgnore != c && isConnectionRelated(x, c) && isConnectionRelated(y, c))
+    return b.connections.some((c) => connectionToIgnore !== c && isConnectionRelated(x, c) && isConnectionRelated(y, c))
 }
 
 function isConnectionRelated(i: Item, c: Connection) {

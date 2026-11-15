@@ -32,7 +32,7 @@ export function colorsAndShapesMenu(props: SubmenuProps) {
                   <div className="colors-shapes icon-group">
                       <span
                           className={`icon color ${color.name} ${enabled ? "" : "disabled"}`}
-                          onClick={() => props.submenu.modify((v) => (v == createSubMenu ? null : createSubMenu))}
+                          onClick={() => props.submenu.modify((v) => (v === createSubMenu ? null : createSubMenu))}
                       >
                           {shapeIcon(enabled ? color.color : disabledColor, enabled ? color.color : undefined)}
                       </span>

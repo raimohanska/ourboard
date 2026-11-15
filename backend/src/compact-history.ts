@@ -68,7 +68,7 @@ export async function quickCompactBoardHistory(id: Id): Promise<number> {
                     const consistent =
                         verifyContinuity(id, initSerial, ...eventArrays) &&
                         verifyEventArrayContinuity(id, initSerial, events)
-                    if (consistent && bundlesWithData.length == bs.length) {
+                    if (consistent && bundlesWithData.length === bs.length) {
                         // 1. delete existing bundles
                         const deleteResult = await client.query(
                             `DELETE FROM board_event where board_id=$1 and last_serial in (${bundlesWithData
@@ -76,7 +76,7 @@ export async function quickCompactBoardHistory(id: Id): Promise<number> {
                                 .join(",")})`,
                             [id],
                         )
-                        if (deleteResult.rowCount != bs.length) {
+                        if (deleteResult.rowCount !== bs.length) {
                             throw Error(
                                 `Unexpected rowcount when deleting on compaction: ${deleteResult.rowCount} for board ${id}`,
                             )
