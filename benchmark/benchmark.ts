@@ -16,6 +16,7 @@ function createRandomItems(count: number): Item[] {
             y: Math.random() * 10000,
             z: 0,
             shape: "square",
+            locked: false,
             text: "Hello world",
         })
     }
@@ -112,7 +113,7 @@ for (let i = 0; i < 10000; i++) {
 console.timeEnd("10000 item.moves on a randomly picked 100 item board")
 
 console.time("Reference: creating 10000 input objects and doing nothing")
-const noop = (item: any) => {
+const noop = (item: { text: string }) => {
     item.text
 }
 for (let i = 0; i < 10000; i++) {

@@ -35,7 +35,7 @@ function createTester(nickname: string, boardId: string) {
     const WS_ROOT = `${DOMAIN ? "wss" : "ws"}://${DOMAIN ?? "localhost:1337"}`
     const WS_ADDRESS = `${WS_ROOT}/socket/board/${boardId}`
 
-    let connection = GenericServerConnection(L.constant(WS_ADDRESS), L.constant(false), (s) => new WebSocket(s) as any)
+    let connection = GenericServerConnection(L.constant(WS_ADDRESS), L.constant(false), (s) => new WebSocket(s))
     let sessionId = ""
     connection.bufferedServerEvents.forEach((event) => {
         if (event.action === "board.join.ack") {
@@ -49,7 +49,7 @@ function createTester(nickname: string, boardId: string) {
     class MyWebSocket extends WebSocket {
         constructor(url: string | URL, protocols?: string | string[] | undefined) {
             console.log("Creating websocket", url, protocols)
-            super(url as any, protocols, { headers: { Cookie: `sessionId=${sessionId}` } })
+            super(url, protocols, { headers: { Cookie: `sessionId=${sessionId}` } })
         }
     }
 
@@ -65,7 +65,8 @@ function createTester(nickname: string, boardId: string) {
             loginSupported: false,
         }),
         () => WS_ROOT,
-        MyWebSocket as any,
+        // @ts-expect-error y-websocket accepts ws at runtime, but its DOM type requires dispatchEvent.
+        MyWebSocket,
     )
     crdtStore.getBoardCrdt(boardId)
 

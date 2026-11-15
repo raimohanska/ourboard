@@ -51,7 +51,7 @@ export function BoardApi(page: Page) {
                 return await response.json()
             })
         },
-        async createBoard(data: any) {
+        async createBoard(data: object) {
             const { id, accessToken } = await test.step("Create board", async () => {
                 const response = await page.request.post("/api/v1/board", {
                     data,
@@ -60,7 +60,7 @@ export function BoardApi(page: Page) {
             })
             return { id, accessToken }
         },
-        async updateBoard(accessToken: string, boardId: string, data: any) {
+        async updateBoard(accessToken: string, boardId: string, data: object) {
             await test.step("Update board", async () => {
                 const response = await page.request.put(`/api/v1/board/${boardId}`, {
                     data,
@@ -71,7 +71,7 @@ export function BoardApi(page: Page) {
                 expect(response.status()).toEqual(200)
             })
         },
-        async updateItem(accessToken: string, boardId: string, itemId: string, data: any) {
+        async updateItem(accessToken: string, boardId: string, itemId: string, data: object) {
             await test.step("Update item", async () => {
                 const response = await page.request.put(`/api/v1/board/${boardId}/item/${itemId}`, {
                     data,

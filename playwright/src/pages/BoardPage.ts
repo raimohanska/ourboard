@@ -2,6 +2,7 @@ import { Browser, Locator, Page, expect, selectors, test } from "@playwright/tes
 import { DashboardPage, navigateToDashboard } from "./DashboardPage"
 import { sleep } from "../../../common/src/sleep"
 import { assertNotNull } from "../../../common/src/assertNotNull"
+import type { BoardWindow } from "../../../frontend/src/store/server-connection"
 
 export async function navigateToBoard(page: Page, browser: Browser, boardId: string) {
     selectors.setTestIdAttribute("data-test")
@@ -105,7 +106,7 @@ export function BoardPage(page: Page, browser: Browser) {
                 const textNode = element.firstChild!
                 console.log("Textnode", textNode.textContent)
                 range.setStart(textNode, index)
-                console.log("Length", (textNode.textContent as any).length)
+                console.log("Length", textNode.textContent!.length)
                 range.setEnd(textNode, index + text.length)
                 selection.removeAllRanges()
                 selection.addRange(range)
@@ -331,7 +332,8 @@ export function BoardPage(page: Page, browser: Browser) {
         },
         async setOfflineMode(offline: boolean) {
             await page.evaluate((offline) => {
-                ;(window as any).forceOffline.set(offline)
+                const boardWindow: BoardWindow = window
+                boardWindow.forceOffline!.set(offline)
             }, offline)
             if (offline) {
                 await expect(page.locator(".offline-status")).toBeVisible()
