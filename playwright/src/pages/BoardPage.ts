@@ -318,7 +318,7 @@ export function BoardPage(page: Page, browser: Browser) {
                             return await indexedDB.databases()
                         }, this.getBoardId())
                         return databases
-                    } catch (e) {
+                    } catch {
                         console.warn("indexedDB.databases call failed. This is not supported in Firefox")
                         return []
                     }

@@ -42,7 +42,7 @@ export function migrateBoard(origBoard: Board) {
             try {
                 resolveEndpoint(c.from, board)
                 resolveEndpoint(c.to, board)
-            } catch (e) {
+            } catch {
                 console.error(`Error resolving connection ${JSON.stringify(c)}`)
                 return false
             }

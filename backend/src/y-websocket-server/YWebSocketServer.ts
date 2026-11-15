@@ -39,7 +39,7 @@ export default class YWebSocketServer {
                 pongReceived = false
                 try {
                     conn.ping()
-                } catch (e) {
+                } catch {
                     doc.closeConn(conn)
                     clearInterval(pingInterval)
                 }

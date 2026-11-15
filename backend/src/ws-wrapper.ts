@@ -23,7 +23,7 @@ export const WsWrapper = (ws: WebSocket) => {
         send: (buffer: Buffer) => {
             try {
                 ws.send(buffer, { binary: false })
-            } catch (e) {
+            } catch {
                 ws.close()
             }
         },
