@@ -4,6 +4,7 @@ import { CrdtEnabled, isTextItem } from "../../../../common/src/domain"
 import { BoldIcon, ItalicIcon, UnderlineIcon } from "../../components/Icons"
 import { canChangeTextFormat } from "../board-permissions"
 import { SubmenuProps } from "./ContextMenuView"
+import styles from "./ContextMenuView.module.css"
 
 export function textFormatsMenu({ focusedItems, dispatch }: SubmenuProps) {
     const textItems = L.view(focusedItems, (items) =>
@@ -19,7 +20,7 @@ export function textFormatsMenu({ focusedItems, dispatch }: SubmenuProps) {
         return !singleText
             ? []
             : [
-                  <div className="icon-group text-format">
+                  <div className={styles.group}>
                       <span
                           className={className}
                           onClick={() => {

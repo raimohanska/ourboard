@@ -344,19 +344,19 @@ export function BoardPage(page: Page, browser: Browser) {
 }
 
 function ContextMenu(page: Page) {
-    const contextMenu = page.locator(".context-menu")
+    const contextMenu = page.getByTestId("context-menu")
+    const submenu = page.getByTestId("submenu")
     return {
         async openColorsAndShapes() {
-            await contextMenu.locator(".colors-shapes .icon").click()
+            await contextMenu.getByTestId("colors-and-shapes").click()
             return {
                 async selectColor(color: string) {
-                    await page.locator(`.submenu .colors .icon.${color}`).click()
+                    await submenu.getByTestId(`color-${color}`).click()
                 },
             }
         },
         async openHorizontalAlign() {
-            await contextMenu.locator(".icon-group.align .icon").first().click()
-            const submenu = page.locator(`.submenu.alignment.x`)
+            await contextMenu.getByTitle("Align left").click()
             return {
                 left: submenu.getByTitle("Align left"),
                 center: submenu.getByTitle("Align center"),
@@ -364,8 +364,7 @@ function ContextMenu(page: Page) {
             }
         },
         async openVerticalAlign() {
-            await contextMenu.locator(".icon-group.align .icon").nth(1).click()
-            const submenu = page.locator(`.submenu.alignment.y`)
+            await contextMenu.getByTitle("Align top").click()
             return {
                 top: submenu.getByTitle("Align top"),
                 middle: submenu.getByTitle("Align middle"),
@@ -373,7 +372,7 @@ function ContextMenu(page: Page) {
             }
         },
         async toggleContentsHidden() {
-            await contextMenu.locator(".visibility .icon").click()
+            await contextMenu.getByTitle(/^(Hide|Show) contents$/).click()
         },
     }
 }

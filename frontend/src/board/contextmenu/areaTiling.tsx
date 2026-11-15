@@ -6,6 +6,7 @@ import { contentRect, organizeItems, packableItems } from "../item-organizer"
 import { packItems } from "../item-packer"
 import { SubmenuProps } from "./ContextMenuView"
 import { canMove } from "../board-permissions"
+import styles from "./ContextMenuView.module.css"
 
 export function areaTilingMenu({ board, focusedItems, dispatch }: SubmenuProps) {
     const packables = L.view(focusedItems, (items) => {
@@ -27,7 +28,7 @@ export function areaTilingMenu({ board, focusedItems, dispatch }: SubmenuProps) 
         (show) =>
             show
                 ? [
-                      <div className="icon-group area-options">
+                      <div className={styles.group}>
                           <span
                               className={className}
                               title="Organize contents"
