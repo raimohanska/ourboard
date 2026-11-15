@@ -18,13 +18,6 @@ export default defineConfig({
             "/socket": { target: backend, ws: true },
         },
     },
-    css: {
-        preprocessorOptions: {
-            scss: {
-                silenceDeprecations: ["import"],
-            },
-        },
-    },
     build: {
         // The backend serves uploaded files under /assets, so keep the build output elsewhere.
         assetsDir: "static",
