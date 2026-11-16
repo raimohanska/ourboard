@@ -36,20 +36,17 @@ function BoardCRDT(
         return augmentItemsWithCRDT(doc, items)
     }
 
-    if (typeof indexedDB !== "undefined") {
-        const persistence = new IndexeddbPersistence(`b/${boardId}`, doc)
-
-        persistence.on("synced", () => {
-            console.log("CRDT data from indexedDB is loaded")
-        })
-    }
+    const persistence = typeof indexedDB !== "undefined" ? new IndexeddbPersistence(`b/${boardId}`, doc) : undefined
+    persistence?.on("synced", () => {
+        console.log("CRDT data from indexedDB is loaded")
+    })
 
     const provider = new WebsocketProvider(`${getSocketRoot()}/socket/yjs`, `board/${boardId}`, doc, {
         connect: online.get(),
         WebSocketPolyfill,
     })
 
-    const disconnected = L.bus()
+    const disconnected = L.bus<void>()
     online.pipe(L.changes, L.takeUntil(disconnected)).forEach((c) => {
         if (c) {
             provider.connect()
@@ -75,7 +72,9 @@ function BoardCRDT(
 
     function disconnect() {
         console.log("Disconnecting YJS provider for board", boardId)
+        disconnected.push()
         provider.destroy()
+        void persistence?.destroy()
     }
 
     return {
