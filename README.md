@@ -262,6 +262,14 @@ Connect to the local PostgreSQL database
 -   Express server
 -   Typera for HTTP API
 
+### Components
+
+Components keep their state in Lonna and render it with Preact, using the hooks in `frontend/src/components/hooks.ts`.
+
+-   A component creates its atoms, properties and subscriptions once, in `useOnce`, much like a constructor. Subscriptions use the scope from `useScope`, which ends when the component unmounts.
+-   `useProperty` returns a property's current value and renders the component again when the value changes.
+-   Components that render often, such as board items, are wrapped in `memo` and get Lonna properties as props, so that a change renders only the components that use the changed value. `useListItems` gives each item of a list its own property for this.
+
 ### Styling
 
 Components keep their styles in a [CSS Module](https://github.com/css-modules/css-modules) next to them, like `BoardViewHeader.module.css`, written in plain CSS with native nesting. Components that make up one feature, such as the context menu, share a module.
