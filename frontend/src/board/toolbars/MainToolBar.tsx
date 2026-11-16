@@ -1,9 +1,11 @@
-import { h } from "harmaja"
 import * as L from "lonna"
 import { Board, Item, Note } from "../../../../common/src/domain"
 import * as G from "../../../../common/src/geometry"
+import { cx } from "../../components/cx"
+import { useElementRef, useOnce, useProperty } from "../../components/hooks"
 import { RedoIcon, UndoIcon } from "../../components/Icons"
 import { BoardStore } from "../../store/board-store"
+import { CRDTStore } from "../../store/crdt-store"
 import { Dispatch } from "../../store/server-connection"
 import { BoardCoordinateHelper } from "../board-coordinates"
 import { BoardFocus, getSelectedConnectionIds, getSelectedItemIds } from "../board-focus"
@@ -14,10 +16,10 @@ import { localStorageAtom } from "../local-storage-atom"
 import { ToolController } from "../tool-selection"
 import { PaletteView } from "./PaletteView"
 import { ToolSelector } from "./ToolSelector"
-import { CRDTStore } from "../../store/crdt-store"
-import { cx } from "../../components/cx"
 import toolbar from "./toolbar.module.css"
 import styles from "./MainToolBar.module.css"
+
+type ToolbarPosition = { x?: number; y?: number; orientation: "vertical" | "horizontal" }
 
 export const MainToolBar = ({
     coordinateHelper,
@@ -42,81 +44,83 @@ export const MainToolBar = ({
     board: L.Property<Board>
     onTouchMoveStart: () => void
     boardStore: BoardStore
-    enabled: L.Property<boolean>
+    enabled: boolean
 }) => {
-    type ToolbarPosition = { x?: number; y?: number; orientation: "vertical" | "horizontal" }
-    const toolbarPosition = localStorageAtom<ToolbarPosition>("toolbarPosition", { orientation: "horizontal" })
-    const toolbarEl = L.atom<HTMLElement | null>(null)
-    let cursorPosAtStart: G.Coordinates | null = null
-    let elementStartPos: G.Rect | null = null
-    const onDrag = (e: JSX.DragEvent) => {
-        const container = containerElement.get()
-        if (!cursorPosAtStart || !elementStartPos || !container) return
-        e.preventDefault()
-        const cursorCurrentPos = coordinateHelper.currentPageCoordinates.get()
+    const { toolbarPosition, toolbarEl, onDrag, onDragOver, onDragStart, onDragEnd } = useOnce(() => {
+        const toolbarPosition = localStorageAtom<ToolbarPosition>("toolbarPosition", { orientation: "horizontal" })
+        const toolbarEl = L.atom<HTMLElement | null>(null)
+        let cursorPosAtStart: G.Coordinates | null = null
+        let elementStartPos: G.Rect | null = null
+        const onDrag = (e: DragEvent) => {
+            const container = containerElement.get()
+            if (!cursorPosAtStart || !elementStartPos || !container) return
+            e.preventDefault()
+            const cursorCurrentPos = coordinateHelper.currentPageCoordinates.get()
 
-        const diff = G.subtract(cursorCurrentPos, cursorPosAtStart)
+            const diff = G.subtract(cursorCurrentPos, cursorPosAtStart)
 
-        const minY = 70
-        const minX = 16
-        const boardRect = container.getBoundingClientRect()
-        const boardViewCenter = boardRect.x + boardRect.width / 2
-        const toolbarCenter = elementStartPos.x + diff.x + elementStartPos.width / 2
-        const centerDiff = Math.abs(toolbarCenter - boardViewCenter)
+            const minY = 70
+            const minX = 16
+            const boardRect = container.getBoundingClientRect()
+            const boardViewCenter = boardRect.x + boardRect.width / 2
+            const toolbarCenter = elementStartPos.x + diff.x + elementStartPos.width / 2
+            const centerDiff = Math.abs(toolbarCenter - boardViewCenter)
 
-        const newPos = {
-            x: Math.max(elementStartPos.x + diff.x, minX),
-            y: Math.max(elementStartPos.y + diff.y, minY),
+            const newPos = {
+                x: Math.max(elementStartPos.x + diff.x, minX),
+                y: Math.max(elementStartPos.y + diff.y, minY),
+            }
+
+            if (newPos.y === minY && centerDiff < 40) {
+                // If on top, fix to center default location
+                toolbarPosition.set({ orientation: "horizontal" })
+            } else {
+                toolbarPosition.set({ ...newPos, orientation: newPos.x < 100 ? "vertical" : "horizontal" })
+            }
         }
-
-        if (newPos.y === minY && centerDiff < 40) {
-            // If on top, fix to center default location
-            toolbarPosition.set({ orientation: "horizontal" })
-        } else {
-            toolbarPosition.set({ ...newPos, orientation: newPos.x < 100 ? "vertical" : "horizontal" })
+        const onDragOver = (e: DragEvent) => {
+            e.preventDefault()
+            // We need to contribute to currentPageCoordinates, otherwise they won't be updated when dragging over the menubar itself
+            coordinateHelper.currentPageCoordinates.set({ x: e.clientX, y: e.clientY })
         }
-    }
-    const onDragOver = (e: JSX.DragEvent) => {
-        e.preventDefault()
-        // We need to contribute to currentPageCoordinates, otherwise they won't be updated when dragging over the menubar itself
-        coordinateHelper.currentPageCoordinates.set({ x: e.clientX, y: e.clientY })
-    }
-    const onDragStart = (e: JSX.DragEvent) => {
-        const toolbar = toolbarEl.get()
-        if (!toolbar || e.target !== toolbar) return // drag started on a palette item
-        cursorPosAtStart = { x: e.clientX, y: e.clientY }
-        e.dataTransfer?.setDragImage(DND_GHOST_HIDING_IMAGE, 0, 0)
-        elementStartPos = toolbar.getBoundingClientRect()
-    }
-    const onDragEnd = () => {
-        cursorPosAtStart = null
-    }
-    const onTouchMove = (e: JSX.TouchEvent) => {
+        const onDragStart = (e: DragEvent) => {
+            const toolbar = toolbarEl.get()
+            if (!toolbar || e.target !== toolbar) return // drag started on a palette item
+            cursorPosAtStart = { x: e.clientX, y: e.clientY }
+            e.dataTransfer?.setDragImage(DND_GHOST_HIDING_IMAGE, 0, 0)
+            elementStartPos = toolbar.getBoundingClientRect()
+        }
+        const onDragEnd = () => {
+            cursorPosAtStart = null
+        }
+        return { toolbarPosition, toolbarEl, onDrag, onDragOver, onDragStart, onDragEnd }
+    })
+    const position = useProperty(toolbarPosition)
+    const toolbarRef = useElementRef(toolbarEl)
+
+    const onTouchMove = (e: TouchEvent) => {
         e.preventDefault()
         onTouchMoveStart()
     }
-    const onTouchStart = (e: JSX.TouchEvent) => {
+    const onTouchStart = (e: TouchEvent) => {
         e.preventDefault()
     }
-    const toolbarStyle = L.view(toolbarPosition, (p) => ({
-        top: p.y || undefined,
-        left: p.x || undefined,
-        transform: p.x !== undefined ? "none" : undefined,
-    }))
 
     return (
         <div
-            className={L.view(toolbarPosition, enabled, (p, e) =>
-                cx(
-                    toolbar.toolbar,
-                    styles.toolbar,
-                    p.orientation === "vertical" ? styles.vertical : styles.horizontal,
-                    !e && styles.disabled,
-                ),
+            className={cx(
+                toolbar.toolbar,
+                styles.toolbar,
+                position.orientation === "vertical" ? styles.vertical : styles.horizontal,
+                !enabled && styles.disabled,
             )}
-            style={toolbarStyle}
-            ref={toolbarEl.set}
-            draggable="true"
+            style={{
+                top: position.y || undefined,
+                left: position.x || undefined,
+                transform: position.x !== undefined ? "none" : undefined,
+            }}
+            ref={toolbarRef}
+            draggable={true}
             onDragOver={onDragOver}
             onDrag={onDrag}
             onDragStart={onDragStart}
@@ -143,7 +147,7 @@ const UndoToolIcon = ({ dispatch, boardStore }: UndoProps) => {
     return (
         <span className={cx(styles.tool, styles.undo)} title="Undo" onMouseDown={undo} onTouchStart={undo}>
             <span className={cx("icon", styles.toolIcon)}>
-                <UndoIcon enabled={boardStore.canUndo} />
+                <UndoIcon enabled={useProperty(boardStore.canUndo)} />
             </span>
             <span className={styles.toolLabel}>Undo</span>
         </span>
@@ -155,7 +159,7 @@ const RedoToolIcon = ({ dispatch, boardStore }: UndoProps) => {
     return (
         <span className={cx(styles.tool, styles.redo)} title="Redo" onMouseDown={redo}>
             <span className={cx("icon", styles.toolIcon)}>
-                <RedoIcon enabled={boardStore.canRedo} />
+                <RedoIcon enabled={useProperty(boardStore.canRedo)} />
             </span>
             <span className={styles.toolLabel}>Redo</span>
         </span>
@@ -168,8 +172,13 @@ type DeleteProps = {
     dispatch: Dispatch
 }
 
+function useAnythingSelected(focus: L.Property<BoardFocus>) {
+    const f = useProperty(focus)
+    return getSelectedConnectionIds(f).size > 0 || getSelectedItemIds(f).size > 0
+}
+
 const DeleteIcon = ({ focus, board, dispatch }: DeleteProps) => {
-    const enabled = L.view(focus, (f) => getSelectedConnectionIds(f).size > 0 || getSelectedItemIds(f).size > 0)
+    const enabled = useAnythingSelected(focus)
     const deleteItem = () => dispatchDeletion(board.get().id, focus.get(), dispatch)
     return (
         <span
@@ -178,7 +187,7 @@ const DeleteIcon = ({ focus, board, dispatch }: DeleteProps) => {
             onMouseDown={deleteItem}
             onTouchStart={deleteItem}
         >
-            <span className={L.view(enabled, (e) => cx("icon", styles.toolIcon, !e && "disabled"))}>
+            <span className={cx("icon", styles.toolIcon, !enabled && "disabled")}>
                 <svg viewBox="0 0 24 24">
                     <path
                         fill="currentColor"
@@ -199,7 +208,7 @@ type DuplicateProps = {
 }
 
 const DuplicateIcon = ({ focus, board, dispatch, crdtStore }: DuplicateProps) => {
-    const enabled = L.view(focus, (f) => getSelectedConnectionIds(f).size > 0 || getSelectedItemIds(f).size > 0)
+    const enabled = useAnythingSelected(focus)
     const duplicateItems = () => dispatchDuplication(focus, board.get(), dispatch, crdtStore)
     return (
         <span
@@ -208,7 +217,7 @@ const DuplicateIcon = ({ focus, board, dispatch, crdtStore }: DuplicateProps) =>
             onMouseDown={duplicateItems}
             onTouchStart={duplicateItems}
         >
-            <span className={L.view(enabled, (e) => cx("icon", styles.toolIcon, !e && "disabled"))}>
+            <span className={cx("icon", styles.toolIcon, !enabled && "disabled")}>
                 <svg viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <title>Make a copy</title>
                     <rect

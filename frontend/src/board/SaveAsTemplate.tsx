@@ -1,9 +1,9 @@
-import { h } from "harmaja"
 import * as L from "lonna"
 import { Board } from "../../../common/src/domain"
+import { useOnce, useProperty } from "../components/hooks"
 
 export const SaveAsTemplate = ({ board }: { board: L.Property<Board | undefined> }) => {
-    const currSavedBoard = L.atom<Board | null>(null)
+    const currSavedBoard = useOnce(() => L.atom<Board | null>(null))
 
     function handleLocalTemplateSave() {
         const b = board.get()
@@ -16,13 +16,10 @@ export const SaveAsTemplate = ({ board }: { board: L.Property<Board | undefined>
         currSavedBoard.set(b)
     }
 
-    const changed = L.combineTemplate({
-        curr: currSavedBoard,
-        next: board,
-    }).pipe(L.map((c) => c.curr !== c.next))
+    const changed = useProperty(currSavedBoard) !== useProperty(board)
     return (
         <li
-            className={L.view(changed, (c) => (c ? "" : "disabled"))}
+            className={changed ? "" : "disabled"}
             data-test="palette-save-as-template"
             onClick={() => handleLocalTemplateSave()}
         >

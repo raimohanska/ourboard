@@ -1,46 +1,39 @@
-import { h } from "harmaja"
-import * as L from "lonna"
 import { DEFAULT_NOTE_COLOR, NOTE_COLORS, TRANSPARENT } from "../../../../common/src/colors"
 import { Color, Item, isColoredItem } from "../../../../common/src/domain"
-import { SubmenuProps } from "./ContextMenuView"
 import { cx } from "../../components/cx"
+import { SubmenuProps } from "./ContextMenuView"
 import styles from "./ContextMenuView.module.css"
 
 export function colorsSubMenu({ board, focusedItems, dispatch }: SubmenuProps) {
-    const coloredItems = L.view(focusedItems, (items) => items.items.filter(isColoredItem))
-    const anyColored = L.view(coloredItems, (items) => items.length > 0)
-
-    return L.view(anyColored, (anyColored) => {
-        return !anyColored
-            ? []
-            : [
-                  <div className={cx(styles.group, styles.colors)}>
-                      {NOTE_COLORS.map((color) => {
-                          return (
-                              <span
-                                  className={swatchClassName(color.name)}
-                                  data-test={`color-${color.name}`}
-                                  style={{ background: color.color === TRANSPARENT ? undefined : color.color }}
-                                  onClick={() => setColor(color.color)}
-                              />
-                          )
-                      })}
-                      <span className={cx("icon", styles.swatch, styles.newColor)}>
-                          <input
-                              type="color"
-                              onInput={(e) => setColor(e.target.value)}
-                              value={itemColorOrDefault(focusedItems.get().items)}
-                          />
-                      </span>
-                  </div>,
-              ]
-    })
+    const coloredItems = focusedItems.items.filter(isColoredItem)
+    if (coloredItems.length === 0) return []
 
     function setColor(color: Color) {
-        const b = board.get()
-        const updated = coloredItems.get().map((item) => ({ id: item.id, color }))
-        dispatch({ action: "item.update", boardId: b.id, items: updated })
+        const updated = coloredItems.map((item) => ({ id: item.id, color }))
+        dispatch({ action: "item.update", boardId: board.get().id, items: updated })
     }
+
+    return [
+        <div className={cx(styles.group, styles.colors)}>
+            {NOTE_COLORS.map((color) => {
+                return (
+                    <span
+                        className={swatchClassName(color.name)}
+                        data-test={`color-${color.name}`}
+                        style={{ background: color.color === TRANSPARENT ? undefined : color.color }}
+                        onClick={() => setColor(color.color)}
+                    />
+                )
+            })}
+            <span className={cx("icon", styles.swatch, styles.newColor)}>
+                <input
+                    type="color"
+                    onInput={(e) => setColor(e.currentTarget.value)}
+                    value={itemColorOrDefault(focusedItems.items)}
+                />
+            </span>
+        </div>,
+    ]
 }
 
 export function swatchClassName(colorName: string) {

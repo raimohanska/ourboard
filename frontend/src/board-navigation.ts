@@ -1,21 +1,34 @@
-import { HarmajaRouter, Navigator } from "harmaja-router"
 import * as L from "lonna"
+import { match } from "path-to-regexp"
 import { Board, BoardStub, EventFromServer } from "../../common/src/domain"
 import { Dispatch } from "./store/server-connection"
 
-export const BOARD_PATH = "/b/:boardId"
-export const ROOT_PATH = "/"
+export type Page = { page: "Dashboard" } | { page: "Board"; boardId: string } | { page: "NotFound" }
 
-export const Routes = {
-    [ROOT_PATH]: () => ({ page: "Dashboard" as const }),
-    [BOARD_PATH]: ({ boardId }: { boardId: string }) => ({ page: "Board" as const, boardId }),
-    "": () => ({ page: "NotFound" as const }),
+const matchBoardPath = match<{ boardId: string }>("/b/:boardId", { decode: decodeURIComponent })
+
+function pageAt(path: string): Page {
+    if (path === "/") return { page: "Dashboard" }
+    const board = matchBoardPath(path)
+    if (board) return { page: "Board", boardId: board.params.boardId }
+    return { page: "NotFound" }
 }
-export type Routes = typeof Routes
+
+const page = L.atom(pageAt(location.pathname))
+window.addEventListener("popstate", () => page.set(pageAt(location.pathname)))
+
+export const currentPage: L.Property<Page> = page
+
+export function navigate(path: string) {
+    history.pushState({}, "", path)
+    page.set(pageAt(path))
+}
+
+export function boardPath(boardId: string) {
+    return `/b/${encodeURIComponent(boardId)}`
+}
 
 export function BoardNavigation() {
-    const result = HarmajaRouter(Routes)
-
     const nicknameFromURL = new URLSearchParams(location.search).get("nickname")
     if (nicknameFromURL) {
         localStorage.nickname = nicknameFromURL
@@ -24,22 +37,21 @@ export function BoardNavigation() {
         document.location.search = search.toString()
     }
 
-    const boardId = L.view(result, (r) => (r.page === "Board" ? r.boardId : undefined))
+    const boardId = L.view(currentPage, (p) => (p.page === "Board" ? p.boardId : undefined))
 
     return {
         boardId,
-        page: result,
+        page: currentPage,
     }
 }
 
 export function createBoardAndNavigate(
     newBoard: Board | BoardStub,
     dispatch: Dispatch,
-    navigator: Navigator<Routes>,
     serverEvents: L.EventStream<EventFromServer>,
 ) {
     dispatch({ action: "board.add", payload: newBoard })
     serverEvents.forEach((e) => {
-        if (e.action === "board.add.ack") navigator.navigateByParams(BOARD_PATH, { boardId: newBoard.id })
+        if (e.action === "board.add.ack") navigate(boardPath(newBoard.id))
     })
 }

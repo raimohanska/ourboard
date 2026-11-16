@@ -31,8 +31,14 @@ function moveItem<T extends Rect>(board: Board, item: T, key: string, shiftKey: 
     return item
 }
 
-export function itemMoveWithArrowKeysHandler(board: L.Property<Board>, dispatch: Dispatch, focus: L.Atom<BoardFocus>) {
+export function itemMoveWithArrowKeysHandler(
+    scope: L.Scope,
+    board: L.Property<Board>,
+    dispatch: Dispatch,
+    focus: L.Atom<BoardFocus>,
+) {
     installKeyboardShortcut(
+        scope,
         (e) => ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key),
         (e) => {
             const currentBoard = board.get()

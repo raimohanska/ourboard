@@ -1,5 +1,3 @@
-import { Fragment, h, ListView } from "harmaja"
-import { getNavigator, Link } from "harmaja-router"
 import * as L from "lonna"
 import * as R from "ramda"
 import * as uuid from "uuid"
@@ -13,7 +11,7 @@ import {
     RecentBoard,
     ServerConfig,
 } from "../../../common/src/domain"
-import { BOARD_PATH, createBoardAndNavigate, Routes } from "../board-navigation"
+import { boardPath, createBoardAndNavigate } from "../board-navigation"
 import { localStorageAtom } from "../board/local-storage-atom"
 import { IS_TOUCHSCREEN } from "../board/touchScreen"
 import { BoardAccessPolicyEditor } from "../components/BoardAccessPolicyEditor"
@@ -21,6 +19,8 @@ import { BoardCrdtModeSelector } from "../components/BoardCrdtModeSelector"
 import { TextInput } from "../components/components"
 import { cx } from "../components/cx"
 import formRow from "../components/formRow.module.css"
+import { useOnce, useProperty, useScope } from "../components/hooks"
+import { Link } from "../components/Link"
 import { signIn, signOut } from "../google-auth"
 import { Dispatch } from "../store/board-store"
 import { RecentBoards } from "../store/recent-boards"
@@ -40,7 +40,8 @@ export const DashboardView = ({
     eventsFromServer: L.EventStream<EventFromServer>
     serverConfig: L.Property<ServerConfig | null>
 }) => {
-    const boardName = L.atom("")
+    const boardName = useOnce(() => L.atom(""))
+    const user = useProperty(sessionState)
     return (
         <div className={styles.dashboard}>
             <div className={styles.content}>
@@ -54,23 +55,14 @@ export const DashboardView = ({
                     </p>
                 </header>
                 <div className={styles.userInfo}>
-                    {L.view(sessionState, (user) => {
-                        switch (user.status) {
-                            case "logged-in":
-                                return (
-                                    <>
-                                        <span title={user.email}>{user.name}</span>
-                                        <a onClick={signOut}>Sign out</a>
-                                    </>
-                                )
-                            default:
-                                if (canLogin(user)) {
-                                    return <a onClick={signIn}>Sign in</a>
-                                } else {
-                                    return null
-                                }
-                        }
-                    })}
+                    {user.status === "logged-in" ? (
+                        <>
+                            <span title={user.email}>{user.name}</span>
+                            <a onClick={signOut}>Sign out</a>
+                        </>
+                    ) : canLogin(user) ? (
+                        <a onClick={signIn}>Sign in</a>
+                    ) : null}
                 </div>
                 <main className={styles.main}>
                     <CreateBoard
@@ -94,123 +86,86 @@ export const DashboardView = ({
     )
 }
 
+const defaultLimit = 25
+
 const RecentBoardsView = ({ recentBoards, boardName }: { recentBoards: RecentBoards; boardName: L.Atom<string> }) => {
-    const defaultLimit = 25
-    const filter = boardName
-    const filtered = L.view(filter, (f) => !!f)
-    const edit = L.atom(false)
-    const limit = localStorageAtom("recentBoards.limit", defaultLimit)
+    const { edit, limit, sort } = useOnce(() => ({
+        edit: L.atom(false),
+        limit: localStorageAtom("recentBoards.limit", defaultLimit),
+        sort: localStorageAtom<"recent-first" | "alphabetical">("recentBoards.sort", "recent-first"),
+    }))
+    const filter = useProperty(boardName)
+    const editing = useProperty(edit)
+    const currentLimit = useProperty(limit)
+    const currentSort = useProperty(sort)
 
-    const sort = localStorageAtom<"recent-first" | "alphabetical">("recentBoards.sort", "recent-first")
+    const matchingBoards = useProperty(recentBoards.recentboards).filter((b) =>
+        b.name.toLowerCase().includes(filter.toLowerCase()),
+    )
+    if (matchingBoards.length === 0) return <div />
 
-    const matchingBoards = L.view(recentBoards.recentboards, filter, (bs, f) =>
-        bs.filter((b) => b.name.toLowerCase().includes(f.toLowerCase())),
-    )
-    const boardsToShow = L.view(matchingBoards, limit, sort, filter, (bs, l, s) =>
-        R.pipe(
-            R.sortWith([R.descend(R.prop("opened"))]),
-            (bs: RecentBoard[]) => bs.slice(0, l),
-            R.sortWith([s === "alphabetical" ? R.ascend((b) => b.name.toLowerCase()) : R.descend(R.prop("opened"))]),
-        )(bs),
-    )
-    const moreBoards = L.view(limit, matchingBoards, (l, bs) => bs.length - l)
+    const boardsToShow = R.pipe(
+        R.sortWith([R.descend(R.prop("opened"))]),
+        (bs: RecentBoard[]) => bs.slice(0, currentLimit),
+        R.sortWith([
+            currentSort === "alphabetical" ? R.ascend((b) => b.name.toLowerCase()) : R.descend(R.prop("opened")),
+        ]),
+    )(matchingBoards)
+    const moreBoards = matchingBoards.length - currentLimit
     const aLot = 7
-    const lotsOfShownBoards = L.view(matchingBoards, (bs) => bs.length >= aLot)
+    const lotsOfShownBoards = matchingBoards.length >= aLot
+
+    function setOnClick<T>(atom: L.Atom<T>, value: T) {
+        return (e: MouseEvent) => {
+            e.preventDefault()
+            atom.set(value)
+        }
+    }
+
     return (
         <div>
-            {L.view(
-                matchingBoards,
-                (recent) => recent.length === 0,
-                (empty) =>
-                    empty ? null : (
-                        <div
-                            className={L.view(edit, filtered, (e, f) => cx(e && styles.editing, f && styles.filtered))}
-                            data-test="recent-boards"
-                        >
-                            <h2>
-                                {L.view(filter, (f) =>
-                                    f === "" ? "Your recent boards" : "Found in your recent boards",
-                                )}
-                                {IS_TOUCHSCREEN && (
-                                    <a className={styles.editToggle} onClick={() => edit.modify((e) => !e)}>
-                                        {L.view(edit, (e) => (e ? "done" : "edit"))}
-                                    </a>
-                                )}
-                            </h2>
-                            <ul className={styles.boardList}>
-                                <ListView
-                                    observable={boardsToShow}
-                                    getKey={(b) => b.id}
-                                    renderItem={(b) => (
-                                        <li className={styles.recentBoard}>
-                                            <Link<Routes> route={BOARD_PATH} boardId={b.id}>
-                                                {b.name}
-                                            </Link>
-                                            <a
-                                                className={styles.remove}
-                                                onClick={() => recentBoards.removeRecentBoard(b)}
-                                            >
-                                                remove
-                                            </a>
-                                        </li>
-                                    )}
-                                />
-                            </ul>
-                            {
-                                <div className={styles.viewOptions}>
-                                    {L.view(moreBoards, limit, (c, l) =>
-                                        c > 0 ? (
-                                            <a
-                                                href="#"
-                                                onClick={(e) => {
-                                                    e.preventDefault()
-                                                    limit.set(Number.MAX_SAFE_INTEGER)
-                                                }}
-                                            >
-                                                Show {moreBoards} more
-                                            </a>
-                                        ) : l === defaultLimit ? null : (
-                                            <a
-                                                href="#"
-                                                onClick={(e) => {
-                                                    e.preventDefault()
-                                                    limit.set(defaultLimit)
-                                                }}
-                                            >
-                                                Show less
-                                            </a>
-                                        ),
-                                    )}
-                                    {L.view(sort, lotsOfShownBoards, (s, show) =>
-                                        show ? (
-                                            s === "alphabetical" ? (
-                                                <a
-                                                    href="#"
-                                                    onClick={(e) => {
-                                                        e.preventDefault()
-                                                        sort.set("recent-first")
-                                                    }}
-                                                >
-                                                    Show recent first
-                                                </a>
-                                            ) : (
-                                                <a
-                                                    href="#"
-                                                    onClick={(e) => {
-                                                        e.preventDefault()
-                                                        sort.set("alphabetical")
-                                                    }}
-                                                >
-                                                    Sort alphabetically
-                                                </a>
-                                            )
-                                        ) : null,
-                                    )}
-                                </div>
-                            }
-                        </div>
-                    ),
-            )}
+            <div className={cx(editing && styles.editing, !!filter && styles.filtered)} data-test="recent-boards">
+                <h2>
+                    {filter === "" ? "Your recent boards" : "Found in your recent boards"}
+                    {IS_TOUCHSCREEN && (
+                        <a className={styles.editToggle} onClick={() => edit.modify((e) => !e)}>
+                            {editing ? "done" : "edit"}
+                        </a>
+                    )}
+                </h2>
+                <ul className={styles.boardList}>
+                    {boardsToShow.map((b) => (
+                        <li key={b.id} className={styles.recentBoard}>
+                            <Link href={boardPath(b.id)}>{b.name}</Link>
+                            <a className={styles.remove} onClick={() => recentBoards.removeRecentBoard(b)}>
+                                remove
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+                <div className={styles.viewOptions}>
+                    {moreBoards > 0 ? (
+                        <a href="#" onClick={setOnClick(limit, Number.MAX_SAFE_INTEGER)}>
+                            Show {moreBoards} more
+                        </a>
+                    ) : currentLimit === defaultLimit ? null : (
+                        <a href="#" onClick={setOnClick(limit, defaultLimit)}>
+                            Show less
+                        </a>
+                    )}
+                    {lotsOfShownBoards ? (
+                        currentSort === "alphabetical" ? (
+                            <a href="#" onClick={setOnClick(sort, "recent-first")}>
+                                Show recent first
+                            </a>
+                        ) : (
+                            <a href="#" onClick={setOnClick(sort, "alphabetical")}>
+                                Sort alphabetically
+                            </a>
+                        )
+                    ) : null}
+                </div>
+            </div>
         </div>
     )
 }
@@ -226,7 +181,6 @@ const Welcome = ({
     eventsFromServer: L.EventStream<EventFromServer>
     sessionState: L.Property<UserSessionState>
 }) => {
-    const navigator = getNavigator<Routes>()
     function createTutorial() {
         createBoardAndNavigate(
             {
@@ -236,35 +190,29 @@ const Welcome = ({
                 accessPolicy: defaultAccessPolicy(sessionState.get(), false),
             },
             dispatch,
-            navigator,
             eventsFromServer,
         )
     }
-    const showExampleLink = L.view(recentBoards.recentboards, (boards) => !boards.some((b) => b.id === exampleBoard.id))
+    const recent = useProperty(recentBoards.recentboards)
+    const showWelcome = recent.length < 3 && !recent.some((b) => b.name.toLowerCase().includes("tutorial"))
+    const showExampleLink = !recent.some((b) => b.id === exampleBoard.id)
     return (
         <span>
-            {L.view(
-                recentBoards.recentboards,
-                (recent) => recent.length < 3 && !recent.some((b) => b.name.toLowerCase().includes("tutorial")),
-                (empty) =>
-                    empty ? (
-                        <div>
-                            <h2>Welcome to OurBoard!</h2>
-                            <p>
-                                Let us create a <a onClick={createTutorial}>Tutorial Board</a> just for you, or go ahead
-                                and create a new blank board above.{" "}
-                                {L.view(showExampleLink, (s) =>
-                                    s ? (
-                                        <>
-                                            You may also check out the{" "}
-                                            <a href={`/b/${exampleBoard.id}`}>Shared test board</a> if you dare!
-                                        </>
-                                    ) : null,
-                                )}
-                            </p>
-                        </div>
-                    ) : null,
-            )}
+            {showWelcome ? (
+                <div>
+                    <h2>Welcome to OurBoard!</h2>
+                    <p>
+                        Let us create a <a onClick={createTutorial}>Tutorial Board</a> just for you, or go ahead and
+                        create a new blank board above.{" "}
+                        {showExampleLink ? (
+                            <>
+                                You may also check out the <a href={`/b/${exampleBoard.id}`}>Shared test board</a> if
+                                you dare!
+                            </>
+                        ) : null}
+                    </p>
+                </div>
+            ) : null}
         </span>
     )
 }
@@ -280,24 +228,20 @@ const CreateBoardOptions = ({
     useCollaborativeEditing: L.Atom<boolean>
     serverConfig: L.Property<ServerConfig | null>
 }) => {
-    const optInCollaborative = L.view(
-        sessionState,
-        serverConfig,
-        (s, c) => c?.crdt === "opt-in" || (c?.crdt === "opt-in-authenticated" && s.status === "logged-in"),
-    )
+    const s = useProperty(sessionState)
+    const c = useProperty(serverConfig)
+    const optInCollaborative = c?.crdt === "opt-in" || (c?.crdt === "opt-in-authenticated" && s.status === "logged-in")
 
     return (
         <>
-            {L.view(optInCollaborative, (optIn) => optIn && <BoardCrdtModeSelector {...{ useCollaborativeEditing }} />)}
-            {L.view(sessionState, (s) =>
-                s.status === "logged-in" ? (
-                    <BoardAccessPolicyEditor {...{ accessPolicy, user: s }} />
-                ) : (
-                    <small className={styles.disclaimer}>
-                        Anonymously created boards are accessible to anyone with a link. You may{" "}
-                        <a onClick={signIn}>sign in</a> first in order to restrict access to your new board.
-                    </small>
-                ),
+            {optInCollaborative && <BoardCrdtModeSelector {...{ useCollaborativeEditing }} />}
+            {s.status === "logged-in" ? (
+                <BoardAccessPolicyEditor {...{ accessPolicy, user: s }} />
+            ) : (
+                <small className={styles.disclaimer}>
+                    Anonymously created boards are accessible to anyone with a link. You may{" "}
+                    <a onClick={signIn}>sign in</a> first in order to restrict access to your new board.
+                </small>
             )}
         </>
     )
@@ -318,19 +262,24 @@ const CreateBoard = ({
     eventsFromServer: L.EventStream<EventFromServer>
     serverConfig: L.Property<ServerConfig | null>
 }) => {
-    const disabled = L.view(boardName, (n) => !n)
-    const navigator = getNavigator<Routes>()
-    const accessPolicy: L.Atom<BoardAccessPolicy | undefined> = L.atom(defaultAccessPolicy(sessionState.get(), false))
-    sessionState.onChange((s) => {
-        accessPolicy.set(defaultAccessPolicy(s, false))
+    const scope = useScope()
+    const { accessPolicy, useCollaborativeEditingAtom, useCollaborativeEditing } = useOnce(() => {
+        const accessPolicy: L.Atom<BoardAccessPolicy | undefined> = L.atom(
+            defaultAccessPolicy(sessionState.get(), false),
+        )
+        sessionState.pipe(L.changes, L.applyScope(scope)).forEach((s) => {
+            accessPolicy.set(defaultAccessPolicy(s, false))
+        })
+        const useCollaborativeEditingAtom = L.atom(false)
+        const useCollaborativeEditing = L.view(serverConfig, useCollaborativeEditingAtom, (c, u) =>
+            c?.crdt === "true" ? true : c?.crdt === "false" ? false : u,
+        )
+        return { accessPolicy, useCollaborativeEditingAtom, useCollaborativeEditing }
     })
-    const hasRecentBoards = L.view(recentBoards.recentboards, (bs) => bs.length > 0)
-    const useCollaborativeEditingAtom = L.atom(false)
-    const useCollaborativeEditing = L.view(serverConfig, useCollaborativeEditingAtom, (c, u) =>
-        c?.crdt === "true" ? true : c?.crdt === "false" ? false : u,
-    )
+    const disabled = !useProperty(boardName)
+    const hasRecentBoards = useProperty(recentBoards.recentboards).length > 0
 
-    function onSubmit(e: JSX.FormEvent) {
+    function onSubmit(e: Event) {
         e.preventDefault()
         const newBoard: BoardStub = {
             name: boardName.get(),
@@ -338,31 +287,27 @@ const CreateBoard = ({
             accessPolicy: accessPolicy.get(),
             crdt: useCollaborativeEditing.get() ? CrdtEnabled : CrdtDisabled,
         }
-        createBoardAndNavigate(newBoard, dispatch, navigator, eventsFromServer)
+        createBoardAndNavigate(newBoard, dispatch, eventsFromServer)
     }
 
     return (
         <form onSubmit={onSubmit} className={styles.createBoard}>
-            <h2>{L.view(hasRecentBoards, (has) => (has ? "Find or create a board" : "Create a board"))}</h2>
+            <h2>{hasRecentBoards ? "Find or create a board" : "Create a board"}</h2>
             <div className={formRow.row}>
                 <TextInput value={boardName} autoFocus={!IS_TOUCHSCREEN} placeholder="Enter board name" />
                 <button id="create-board-button" data-test="create-board-submit" type="submit" disabled={disabled}>
                     Create
                 </button>
             </div>
-            {L.view(
-                disabled,
-                (d) =>
-                    !d && (
-                        <CreateBoardOptions
-                            {...{
-                                accessPolicy,
-                                sessionState,
-                                useCollaborativeEditing: useCollaborativeEditingAtom,
-                                serverConfig,
-                            }}
-                        />
-                    ),
+            {!disabled && (
+                <CreateBoardOptions
+                    {...{
+                        accessPolicy,
+                        sessionState,
+                        useCollaborativeEditing: useCollaborativeEditingAtom,
+                        serverConfig,
+                    }}
+                />
             )}
         </form>
     )

@@ -1,6 +1,7 @@
-import { h, HarmajaOutput, ListView } from "harmaja"
 import _ from "lodash"
 import * as L from "lonna"
+import { ComponentChildren } from "preact"
+import { useMemo } from "preact/hooks"
 import { Board, Connection, Item } from "../../../../common/src/domain"
 import { Dispatch } from "../../store/board-store"
 import { BoardFocus, getSelectedConnections, getSelectedItems } from "../board-focus"
@@ -17,16 +18,19 @@ import { hideContentsMenu } from "./hideContents"
 import { textFormatsMenu } from "./textFormats"
 import { nonNull } from "../board-scroll-and-zoom"
 import { cx } from "../../components/cx"
+import { useOnce, useProperty, useScope } from "../../components/hooks"
 import styles from "./ContextMenuView.module.css"
 
+type ItemsAndConnections = { items: Item[]; connections: Connection[] }
+
 export type SubmenuProps = {
-    focusedItems: L.Property<{ items: Item[]; connections: Connection[] }>
+    focusedItems: ItemsAndConnections
     board: L.Property<Board>
     dispatch: Dispatch
     submenu: L.Atom<SubMenuCreator | null>
 }
 
-export type SubMenuCreator = (props: SubmenuProps) => HarmajaOutput
+export type SubMenuCreator = (props: SubmenuProps) => ComponentChildren
 
 export const connectionPos =
     (b: Board | Record<string, Item>) =>
@@ -40,7 +44,6 @@ export const connectionPos =
         return { ...p, width: 0, height: 0 }
     }
 
-type ItemsAndConnections = { items: Item[]; connections: Connection[] }
 type Bounds = { minX: number; maxX: number; minY: number; maxY: number } | null
 
 const getSelectionBounds = (items: ItemsAndConnections, b: Board): Bounds => {
@@ -86,23 +89,35 @@ export const ContextMenuView = ({
     focus: L.Property<BoardFocus>
     viewRect: L.Property<Rect>
 }) => {
-    const focusedItems = L.view(focus, board, (f, b) => {
-        if (f.status === "dragging" || f.status === "connection-adding" || f.status === "adding")
-            return { items: [], connections: [] }
-        return { items: getSelectedItems(b)(f), connections: getSelectedConnections(b)(f) }
-    })
+    const scope = useScope()
+    const { focusedItemsProperty, submenu } = useOnce(() => {
+        const focusedItems = L.view(focus, board, (f, b) => {
+            if (f.status === "dragging" || f.status === "connection-adding" || f.status === "adding")
+                return { items: [], connections: [] }
+            return { items: getSelectedItems(b)(f), connections: getSelectedConnections(b)(f) }
+        })
 
-    const submenu = L.atom<SubMenuCreator | null>(null)
-    L.view(
-        focusedItems,
-        (items) => items.items[0],
-        (i) => i?.id,
-    ).forEach(() => {
-        submenu.set(null)
+        const submenu = L.atom<SubMenuCreator | null>(null)
+        L.view(
+            focusedItems,
+            (items) => items.items[0],
+            (i) => i?.id,
+        )
+            .pipe(L.applyScope(scope))
+            .forEach(() => {
+                submenu.set(null)
+            })
+        return { focusedItemsProperty: focusedItems, submenu }
     })
+    const currentFocus = useProperty(focus)
+    const focusedItems = useProperty(focusedItemsProperty)
+    const vr = useProperty(viewRect)
+    const openSubmenu = useProperty(submenu)
+    // The menu moves to the selection when the selection changes, not when the selected items move.
+    const bounds = useMemo(() => getSelectionBounds(focusedItems, board.get()), [currentFocus])
 
     const props = { board, focusedItems, dispatch, submenu }
-    const widgetCreators = [
+    const widgets = [
         alignmentsMenu("x", props),
         alignmentsMenu("y", props),
         colorsAndShapesMenu(props),
@@ -114,31 +129,20 @@ export const ContextMenuView = ({
         hideContentsMenu(props),
         lockMenu(props),
     ]
-    const activeWidgets = L.view(L.combineAsArray(widgetCreators), (arrays) => arrays.flat().filter(nonNull))
-    const captureEvents = (e: JSX.MouseEvent) => {
+        .flat()
+        .filter(nonNull)
+    if (widgets.length === 0) return null
+
+    const captureEvents = (e: MouseEvent) => {
         e.stopPropagation()
     }
-    return L.view(
-        activeWidgets,
-        (ws) => ws.length === 0,
-        (hide) => {
-            if (hide) return null
-            const bounds = L.view(focus, () => getSelectionBounds(focusedItems.get(), board.get()))
-            const styleAndClass = L.view(viewRect, bounds, (vr, b) => getStyleAndClass(b)(vr))
-
-            return (
-                <div
-                    className={L.view(styleAndClass, "className")}
-                    style={L.view(styleAndClass, "style")}
-                    onDoubleClick={captureEvents}
-                    onClick={captureEvents}
-                >
-                    <div className={styles.menu} data-test="context-menu">
-                        <ListView observable={activeWidgets} renderItem={(x) => x} getKey={(x) => x} />
-                    </div>
-                    {L.view(submenu, (show) => (show ? show(props) : null))}
-                </div>
-            )
-        },
+    const { className, style } = getStyleAndClass(bounds)(vr)
+    return (
+        <div className={className} style={style ?? undefined} onDblClick={captureEvents} onClick={captureEvents}>
+            <div className={styles.menu} data-test="context-menu">
+                {widgets}
+            </div>
+            {openSubmenu ? openSubmenu(props) : null}
+        </div>
     )
 }

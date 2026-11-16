@@ -1,5 +1,3 @@
-import { h } from "harmaja"
-import * as L from "lonna"
 import { Board, Container, Item, findItem, isContainer } from "../../../../common/src/domain"
 import { TileIcon } from "../../components/Icons"
 import { contentRect, organizeItems, packableItems } from "../item-organizer"
@@ -9,37 +7,21 @@ import { canMove } from "../board-permissions"
 import styles from "./ContextMenuView.module.css"
 
 export function areaTilingMenu({ board, focusedItems, dispatch }: SubmenuProps) {
-    const packables = L.view(focusedItems, (items) => {
-        if (items.items.length === 1) {
-            if (isContainer(items.items[0])) return items.items
-        }
-        if (items.items.length >= 1) {
-            const containerIds = new Set(items.items.map((i) => i.containerId))
-            if (containerIds.size === 1 && [...containerIds][0]) return items.items
-        }
-        return []
-    })
-    const enabled = L.view(packables, (items) => items.some(canMove))
-    const className = enabled.pipe(L.map((e) => (e ? "icon" : "icon disabled")))
+    const packables = findPackables(focusedItems.items)
+    if (packables.length === 0) return []
+    const enabled = packables.some(canMove)
 
-    return L.view(
-        packables,
-        (ps) => ps.length > 0,
-        (show) =>
-            show
-                ? [
-                      <div className={styles.group}>
-                          <span
-                              className={className}
-                              title="Organize contents"
-                              onClick={() => packArbitraryItems(packables.get())}
-                          >
-                              <TileIcon />
-                          </span>
-                      </div>,
-                  ]
-                : [],
-    )
+    return [
+        <div className={styles.group}>
+            <span
+                className={enabled ? "icon" : "icon disabled"}
+                title="Organize contents"
+                onClick={() => packArbitraryItems(packables)}
+            >
+                <TileIcon />
+            </span>
+        </div>,
+    ]
 
     function packArbitraryItems(items: Item[]) {
         const b = board.get()
@@ -69,4 +51,15 @@ export function areaTilingMenu({ board, focusedItems, dispatch }: SubmenuProps) 
 
         dispatch({ action: "item.update", boardId: board.get().id, items: organizedItems })
     }
+}
+
+function findPackables(items: Item[]) {
+    if (items.length === 1) {
+        if (isContainer(items[0])) return items
+    }
+    if (items.length >= 1) {
+        const containerIds = new Set(items.map((i) => i.containerId))
+        if (containerIds.size === 1 && [...containerIds][0]) return items
+    }
+    return []
 }

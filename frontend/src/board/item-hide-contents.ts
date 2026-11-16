@@ -5,8 +5,13 @@ import { getIfSame } from "./contextmenu/textAlignments"
 import * as L from "lonna"
 import { installKeyboardShortcut, plainKey } from "./keyboard-shortcuts"
 
-export function itemHideContentsHandler(board: L.Property<Board>, focus: L.Property<BoardFocus>, dispatch: Dispatch) {
-    installKeyboardShortcut(plainKey("h"), () =>
+export function itemHideContentsHandler(
+    scope: L.Scope,
+    board: L.Property<Board>,
+    focus: L.Property<BoardFocus>,
+    dispatch: Dispatch,
+) {
+    installKeyboardShortcut(scope, plainKey("h"), () =>
         toggleContentsHidden(getSelectedItems(board.get())(focus.get()), board.get(), dispatch),
     )
 }

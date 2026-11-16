@@ -256,7 +256,7 @@ Connect to the local PostgreSQL database
 ### Tech stack
 
 -   TypeScript
--   [Harmaja](https://github.com/raimohanska/harmaja) frontend library
+-   [Preact](https://preactjs.com) for the frontend, with state in [Lonna](https://github.com/raimohanska/lonna) atoms and properties
 -   [Vite](https://vite.dev) for the frontend dev server and production build
 -   WebSockets (express-ws / uWebSockets.js both!)
 -   Express server

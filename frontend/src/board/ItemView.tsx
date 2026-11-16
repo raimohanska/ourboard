@@ -1,4 +1,3 @@
-import { componentScope, h } from "harmaja"
 import * as L from "lonna"
 import {
     AccessLevel,
@@ -29,23 +28,11 @@ import { itemZIndex } from "./zIndices"
 import { VisibilityOffIcon } from "../components/Icons"
 import { TRANSPARENT } from "../../../common/src/colors"
 import { cx } from "../components/cx"
+import { memo, useOnce, useProperty, useScope } from "../components/hooks"
 import itemStyles from "./item.module.css"
 import styles from "./ItemView.module.css"
 
-export const ItemView = ({
-    board,
-    accessLevel,
-    id,
-    type,
-    item,
-    isLocked,
-    focus,
-    coordinateHelper,
-    latestConnection,
-    dispatch,
-    toolController,
-    boardStore,
-}: {
+type ItemViewProps = {
     board: L.Property<Board>
     accessLevel: L.Property<AccessLevel>
     id: string
@@ -58,71 +45,85 @@ export const ItemView = ({
     dispatch: Dispatch
     toolController: ToolController
     boardStore: BoardStore
-}) => {
-    const element = L.atom<HTMLElement | null>(null)
+}
 
-    const ref = (el: HTMLElement) => {
-        itemDragToMove(
-            id,
-            board,
-            focus,
-            toolController,
-            coordinateHelper,
-            latestConnection,
-            dispatch,
-            type === "container",
-        )(el)
-        element.set(el)
-    }
-
-    const { itemFocus, selected, onClick, onTouchStart } = itemSelectionHandler(
+export const ItemView = memo(
+    ({
+        board,
+        accessLevel,
         id,
         type,
+        item,
+        isLocked,
         focus,
-        toolController,
-        board,
         coordinateHelper,
         latestConnection,
         dispatch,
-    )
-
-    function itemPadding(i: Item) {
-        if (i.type !== "note") return undefined
-
+        toolController,
+        boardStore,
+    }: ItemViewProps) => {
+        const scope = useScope()
+        const { element, ref, itemFocus, selected, onClick, onTouchStart, uiEvents, collaborative } = useOnce(() => {
+            const element = L.atom<HTMLElement | null>(null)
+            const drag = itemDragToMove(
+                id,
+                board,
+                focus,
+                toolController,
+                coordinateHelper,
+                latestConnection,
+                dispatch,
+                type === "container",
+            )
+            const ref = (el: HTMLElement | null) => {
+                if (!el) return
+                drag(el)
+                element.set(el)
+            }
+            const itemNow = item.get()
+            return {
+                element,
+                ref,
+                ...itemSelectionHandler(
+                    id,
+                    type,
+                    focus,
+                    toolController,
+                    board,
+                    coordinateHelper,
+                    latestConnection,
+                    dispatch,
+                ),
+                uiEvents: boardStore.events.pipe(L.filter(isLocalUIEvent), L.applyScope(scope)),
+                collaborative: isTextItem(itemNow) && !!itemNow.crdt,
+            }
+        })
+        const i = useProperty(item)
+        const locked = useProperty(isLocked)
+        const isSelected = useProperty(selected)
+        const editing = useProperty(itemFocus) === "editing"
         const shape = getItemShape(i)
-        return shape === "diamond"
-            ? `${i.width / 4}em`
-            : shape === "round"
-              ? `${i.width / 8}em`
-              : shape === "square" || shape === "rect"
-                ? `${(i.fontSize || 1) / 3}em`
-                : undefined
-    }
-    const shape = L.view(item, getItemShape)
-    const textClassName = cx(type === "container" && styles.containerText)
-    const itemNow = item.get()
+        const background = getItemBackground(i)
+        const backgroundName = background.toLowerCase()
+        const textClassName = cx(type === "container" && styles.containerText)
 
-    return (
-        <span
-            title={L.view(isLocked, (l) => (l ? "Item is selected by another user" : ""))}
-            ref={ref}
-            data-itemid={id}
-            data-test={`item-${type}`}
-            data-selected={selected}
-            data-locked={isLocked}
-            draggable={L.view(itemFocus, (f) => f !== "editing")}
-            onClick={onClick}
-            onTouchStart={onTouchStart}
-            className={L.view(item, getItemBackground, (background) => {
-                const color = background.toLowerCase()
-                return cx(
+        return (
+            <span
+                title={locked ? "Item is selected by another user" : ""}
+                ref={ref}
+                data-itemid={id}
+                data-test={`item-${type}`}
+                data-selected={isSelected}
+                data-locked={locked}
+                draggable={!editing}
+                onClick={onClick}
+                onTouchStart={onTouchStart}
+                className={cx(
                     itemStyles.item,
                     styles[type],
-                    (color === "none" || color === TRANSPARENT) && styles.transparent,
-                )
-            })}
-            style={L.view(item, (i) => {
-                return {
+                    (backgroundName === "none" || backgroundName === TRANSPARENT) && styles.transparent,
+                )}
+                style={{
                     top: 0,
                     left: 0,
                     height: i.height + "em",
@@ -134,67 +135,74 @@ export const ItemView = ({
                     justifyContent: getJustifyContent(i),
                     alignItems: getAlignItems(i),
                     textAlign: getTextAlign(i),
-                }
-            })}
-        >
-            <span
-                className={L.view(shape, (s) =>
-                    cx(styles.shape, s === "round" && styles.round, s === "diamond" && styles.diamond),
+                }}
+            >
+                <span
+                    className={cx(
+                        styles.shape,
+                        shape === "round" && styles.round,
+                        shape === "diamond" && styles.diamond,
+                    )}
+                    data-test="item-shape"
+                    style={{ background }}
+                />
+
+                {collaborative ? (
+                    <CollaborativeTextView
+                        className={textClassName}
+                        item={item as L.Property<TextItem>}
+                        board={board}
+                        id={id}
+                        accessLevel={accessLevel}
+                        focus={focus}
+                        itemFocus={itemFocus}
+                        crdtStore={boardStore.crdtStore}
+                        isLocked={isLocked}
+                        uiEvents={uiEvents}
+                    />
+                ) : (
+                    <TextView
+                        className={textClassName}
+                        id={id}
+                        item={item as L.Property<TextItem>}
+                        dispatch={dispatch}
+                        board={board}
+                        toolController={toolController}
+                        accessLevel={accessLevel}
+                        focus={focus}
+                        itemFocus={itemFocus}
+                        coordinateHelper={coordinateHelper}
+                        element={element}
+                    />
                 )}
-                data-test="item-shape"
-                style={L.view(item, (i) => {
-                    return {
-                        background: getItemBackground(i),
-                    }
-                })}
-            />
 
-            {isTextItem(itemNow) && itemNow.crdt ? (
-                <CollaborativeTextView
-                    className={textClassName}
-                    item={item as L.Property<TextItem>}
-                    board={board}
-                    id={id}
-                    accessLevel={accessLevel}
-                    focus={focus}
-                    itemFocus={itemFocus}
-                    crdtStore={boardStore.crdtStore}
-                    isLocked={isLocked}
-                    uiEvents={boardStore.events.pipe(L.filter(isLocalUIEvent), L.applyScope(componentScope()))}
-                />
-            ) : (
-                <TextView
-                    className={textClassName}
-                    id={id}
-                    item={item as L.Property<TextItem>}
-                    dispatch={dispatch}
-                    board={board}
-                    toolController={toolController}
-                    accessLevel={accessLevel}
-                    focus={focus}
-                    itemFocus={itemFocus}
-                    coordinateHelper={coordinateHelper}
-                    element={element}
-                />
-            )}
+                {isContainer(i) && i.contentsHidden && (
+                    <div className={styles.hiddenContentsIndicator}>
+                        <VisibilityOffIcon />
+                    </div>
+                )}
 
-            {L.view(
-                item,
-                (i) => isContainer(i) && i.contentsHidden,
-                (hidden) =>
-                    (hidden && (
-                        <div className={styles.hiddenContentsIndicator}>
-                            <VisibilityOffIcon />
-                        </div>
-                    )) ??
-                    null,
-            )}
+                {type === "container" && (
+                    <DragBorder
+                        {...{ id, board, toolController, coordinateHelper, latestConnection, focus, dispatch }}
+                    />
+                )}
+            </span>
+        )
+    },
+)
 
-            {type === "container" && (
-                <DragBorder {...{ id, board, toolController, coordinateHelper, latestConnection, focus, dispatch }} />
-            )}
-        </span>
-    )
+function itemPadding(i: Item) {
+    if (i.type !== "note") return undefined
+
+    const shape = getItemShape(i)
+    return shape === "diamond"
+        ? `${i.width / 4}em`
+        : shape === "round"
+          ? `${i.width / 8}em`
+          : shape === "square" || shape === "rect"
+            ? `${(i.fontSize || 1) / 3}em`
+            : undefined
 }
 
 export function getJustifyContent(item: Item) {

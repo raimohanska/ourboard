@@ -1,41 +1,39 @@
-import * as H from "harmaja"
 import * as L from "lonna"
-import { h } from "harmaja"
+import { ComponentChildren, Ref } from "preact"
 import { cx } from "./cx"
+import { useProperty } from "./hooks"
 import styles from "./components.module.css"
 
-export const TextInput = (
-    props: { value: L.Atom<string | undefined> } & Omit<JSX.IntrinsicElements["input"], "value">,
-) => {
+type TextInputProps = {
+    value: L.Atom<string>
+    inputRef?: Ref<HTMLInputElement>
+    className?: string
+    placeholder?: string
+    autoFocus?: boolean
+}
+
+export const TextInput = ({ value, inputRef, ...props }: TextInputProps) => {
+    const current = useProperty(value)
     return (
         <input
-            {...{
-                type: props.type || "text",
-                onInput: (e) => {
-                    props.value.set(e.currentTarget.value)
-                },
-                ...props,
-                value: props.value,
-            }}
+            type="text"
+            {...props}
+            ref={inputRef}
+            value={current}
+            onInput={(e) => value.set(e.currentTarget.value)}
         />
     )
 }
 
-export const TextArea = (props: { value: L.Atom<string> } & Omit<JSX.IntrinsicElements["textarea"], "value">) => {
-    return (
-        <textarea
-            {...{
-                onInput: (e) => {
-                    props.value.set(e.currentTarget.value)
-                },
-                ...props,
-                value: props.value,
-            }}
-        />
-    )
+type TextAreaProps = { value: L.Atom<string>; className?: string; placeholder?: string }
+
+export const TextArea = ({ value, ...props }: TextAreaProps) => {
+    const current = useProperty(value)
+    return <textarea {...props} value={current} onInput={(e) => value.set(e.currentTarget.value)} />
 }
 
-export const Checkbox = (props: { checked: L.Atom<boolean>; children?: H.HarmajaChildOrChildren }) => {
+export const Checkbox = (props: { checked: L.Atom<boolean>; children?: ComponentChildren }) => {
+    const checked = useProperty(props.checked)
     return (
         <div
             className={styles.checkbox}
@@ -44,7 +42,7 @@ export const Checkbox = (props: { checked: L.Atom<boolean>; children?: H.Harmaja
                 e.stopPropagation()
             }}
         >
-            <span className={props.checked.pipe(L.map((c) => cx("icon", styles.box, c && styles.checked)))} />
+            <span className={cx("icon", styles.box, checked && styles.checked)} />
             {props.children}
         </div>
     )

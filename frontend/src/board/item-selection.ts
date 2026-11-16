@@ -28,12 +28,12 @@ export function itemSelectionHandler(
 
     const selected = L.view(itemFocus, (s) => s !== "none")
 
-    function onTouchStart(e: JSX.TouchEvent) {
+    function onTouchStart(e: TouchEvent) {
         if (isSingleTouch(e)) {
             onClick(e)
         }
     }
-    function onClick(e: JSX.MouseEvent | JSX.TouchEvent) {
+    function onClick(e: MouseEvent | TouchEvent) {
         const f = focus.get()
         const selectedIds = getSelectedItemIds(f)
         const tool = toolController.tool.get()

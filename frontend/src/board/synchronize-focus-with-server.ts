@@ -9,7 +9,6 @@ import {
     removeFromSelection,
     removeNonExistingFromSelection,
 } from "./board-focus"
-import { componentScope } from "harmaja"
 import { emptySet } from "../../../common/src/sets"
 
 /*
@@ -27,6 +26,7 @@ import { emptySet } from "../../../common/src/sets"
   whether to allow the action or not.
 */
 export function synchronizeFocusWithServer(
+    scope: L.Scope,
     board: L.Property<Board>,
     locks: L.Property<ItemLocks>,
     sessionId: L.Property<string | null>,
@@ -54,7 +54,7 @@ export function synchronizeFocusWithServer(
         L.scan(noFocus, (currentFocus, event) => {
             return narrowFocus("status" in event ? event : currentFocus, circumstances.get())
         }),
-        L.skipDuplicates<BoardFocus>(_.isEqual, componentScope()),
+        L.skipDuplicates<BoardFocus>(_.isEqual, scope),
     )
 
     function narrowFocus(focus: BoardFocus, { locks, sessionId: sessionId, board }: CircumStances): BoardFocus {

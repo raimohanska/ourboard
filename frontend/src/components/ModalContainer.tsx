@@ -1,29 +1,29 @@
-import { Fragment, h } from "harmaja"
 import * as L from "lonna"
+import { VNode } from "preact"
+import { useProperty } from "./hooks"
 import styles from "./ModalContainer.module.css"
 
-export function ModalContainer({ content }: { content: L.Atom<JSX.Element | null> }) {
-    const stopPropagation = (e: JSX.KeyboardEvent) => {
+export function ModalContainer({ content }: { content: L.Atom<VNode | null> }) {
+    const stopPropagation = (e: KeyboardEvent) => {
         e.stopPropagation() // To prevent propagating to higher handlers which, for instance prevent defaults for backspace
     }
-    return L.view(content, (c) => {
-        if (!c) return null
-        return (
-            <div className={styles.overlay}>
-                <div
-                    onKeyUp={stopPropagation}
-                    onKeyDown={stopPropagation}
-                    onKeyPress={stopPropagation}
-                    className={styles.dialog}
-                >
-                    <div id="modal-close" className={styles.close} onClick={() => content.set(null)}>
-                        <CrossIcon />
-                    </div>
-                    {c}
+    const c = useProperty(content)
+    if (!c) return null
+    return (
+        <div className={styles.overlay}>
+            <div
+                onKeyUp={stopPropagation}
+                onKeyDown={stopPropagation}
+                onKeyPress={stopPropagation}
+                className={styles.dialog}
+            >
+                <div id="modal-close" className={styles.close} onClick={() => content.set(null)}>
+                    <CrossIcon />
                 </div>
+                {c}
             </div>
-        )
-    })
+        </div>
+    )
 }
 
 const CrossIcon = () => {

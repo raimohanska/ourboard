@@ -8,12 +8,13 @@ import { controlKey, installKeyboardShortcut } from "./keyboard-shortcuts"
 import { CRDTStore } from "../store/crdt-store"
 
 export function itemDuplicateHandler(
+    scope: L.Scope,
     board: L.Property<Board>,
     crdtStore: CRDTStore,
     dispatch: Dispatch,
     focus: L.Atom<BoardFocus>,
 ) {
-    installKeyboardShortcut(controlKey("d"), () => {
+    installKeyboardShortcut(scope, controlKey("d"), () => {
         dispatchDuplication(focus, board.get(), dispatch, crdtStore)
     })
 }

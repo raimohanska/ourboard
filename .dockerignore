@@ -6,7 +6,6 @@ ignore
 latest.dump*
 node_modules
 .yarn/*
-!.yarn/patches
 npm-debug.log
 **/node_modules
 **/.env
