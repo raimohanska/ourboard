@@ -69,7 +69,8 @@ export function boardScrollAndZoomHandler(
     })
 
     const changes = L.merge(
-        L.fromEvent(window, "resize"),
+        // A merged stream lives in the scope of its first stream, so this one must not be global
+        L.fromEvent(window, "resize").pipe(L.applyScope(componentScope())),
         scrollPos.pipe(L.changes),
         L.changes(boardElement),
         L.changes(zoom),
@@ -233,7 +234,7 @@ export function boardScrollAndZoomHandler(
         document.removeEventListener("wheel", wheelZoomHandler)
         document.removeEventListener("gesturestart", onGestureStart)
         document.removeEventListener("gesturechange", onGestureChange)
-        document.removeEventListener("gestureend", onGestureChange)
+        document.removeEventListener("gestureend", onGestureEnd)
     })
     return {
         viewRect,
