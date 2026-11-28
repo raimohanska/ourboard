@@ -495,7 +495,7 @@ export const isBoardHistoryEntry = (e: AppEvent): e is BoardHistoryEntry =>
 export const isLocalUIEvent = (e: AppEvent): e is LocalUIEvent => e.action.startsWith("ui.")
 export const isCursorMove = (e: AppEvent): e is CursorMove => e.action === "cursor.move"
 export function isSameUser(a: EventUserInfo, b: EventUserInfo) {
-    return a.userType == b.userType && a.nickname == b.nickname
+    return a.userType === b.userType && a.nickname === b.nickname
 }
 
 export function isColoredItem(i: Item): i is ColoredItem {
@@ -627,7 +627,7 @@ export const isContainedBy =
         const itemsOnBoard = getItems(boardOrItems)
         const parent = findItem(itemsOnBoard)(i.containerId)
         if (i.containerId === i.id) throw Error("Self-contained")
-        if (parent == i) throw Error("self parent")
+        if (parent === i) throw Error("self parent")
         if (!parent) return false // Don't fail here, because when folding create+move, the action is run in an incomplete board context
         return isContainedBy(boardOrItems, parentCandidate)(parent)
     }

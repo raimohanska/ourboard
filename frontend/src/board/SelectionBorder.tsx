@@ -71,11 +71,11 @@ export const SelectionBorder = ({
                             } else {
                                 const aspectRatio = dragStartPosition.width / dragStartPosition.height
                                 const invert =
-                                    (horizontal == "left" && vertical == "bottom") ||
-                                    (horizontal == "right" && vertical == "top")
+                                    (horizontal === "left" && vertical === "bottom") ||
+                                    (horizontal === "right" && vertical === "top")
                                 const factor = invert ? -1 : 1
 
-                                if (Math.abs(xDiff) == minDiff) {
+                                if (Math.abs(xDiff) === minDiff) {
                                     // x is the smaller adjustment, use that as basis
                                     yDiff = (minDiff / aspectRatio) * factor * sign(xDiff)
                                 } else {

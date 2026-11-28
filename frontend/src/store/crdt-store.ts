@@ -36,7 +36,7 @@ function BoardCRDT(
         return augmentItemsWithCRDT(doc, items)
     }
 
-    if (typeof indexedDB != "undefined") {
+    if (typeof indexedDB !== "undefined") {
         const persistence = new IndexeddbPersistence(`b/${boardId}`, doc)
 
         persistence.on("synced", () => {
@@ -121,7 +121,7 @@ export function CRDTStore(
     })
 
     function getBoardCrdt(boardId: Id): BoardCRDT {
-        if (boardId != currentBoardId.get()) {
+        if (boardId !== currentBoardId.get()) {
             throw Error(`Requested CRDT for board ${boardId} but current board is ${currentBoardId.get()}`)
         }
 

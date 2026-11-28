@@ -36,7 +36,7 @@ export function alignmentsMenu(axis: Axis, props: SubmenuProps) {
                               onClick={() => props.submenu.modify((v) => (v === createSubmenu ? null : createSubmenu))}
                               title={axis === "x" ? "Align left" : "Align top"}
                           >
-                              {axis == "x" ? <AlignHorizontalLeftIcon /> : <AlignVerticalTopIcon />}
+                              {axis === "x" ? <AlignHorizontalLeftIcon /> : <AlignVerticalTopIcon />}
                           </span>
                       )}
                   </div>,
@@ -122,7 +122,7 @@ export function alignmentsSubMenu(axis: Axis, props: SubmenuProps) {
     return L.combine(hasItemsToAlign, hasItemsToDistribute, (hasItemsToAlign, hasItemsToDistribute) => {
         return !hasItemsToAlign
             ? []
-            : axis == "x"
+            : axis === "x"
               ? [
                     <div className="icon-group align">
                         {hasItemsToAlign && (

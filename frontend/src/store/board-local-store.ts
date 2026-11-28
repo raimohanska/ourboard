@@ -13,7 +13,7 @@ const BOARD_STORAGE_KEY_PREFIX = "board_"
 let activeBoardState: LocalStorageBoard | undefined = undefined
 
 async function getInitialBoardState(boardId: Id) {
-    if (!activeBoardState || activeBoardState.serverShadow.id != boardId) {
+    if (!activeBoardState || activeBoardState.serverShadow.id !== boardId) {
         const localStorageKey = getStorageKey(boardId)
         activeBoardState = await getStoredState(localStorageKey)
     }

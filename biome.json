@@ -45,7 +45,6 @@
             },
             "suspicious": {
                 "preset": "recommended",
-                "noDoubleEquals": "off",
                 "noExplicitAny": "off"
             },
             "nursery": {

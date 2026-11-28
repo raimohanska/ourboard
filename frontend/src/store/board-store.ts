@@ -3,6 +3,7 @@ import * as L from "lonna"
 import { globalScope } from "lonna"
 import { addOrReplaceEvent, foldActions } from "../../../common/src/action-folding"
 import { assertNotNull } from "../../../common/src/assertNotNull"
+import { isNotNull } from "../../../common/src/isNotNull"
 import { boardReducer } from "../../../common/src/board-reducer"
 import {
     AccessLevel,
@@ -183,7 +184,7 @@ export function BoardStore(
                 return redoStack.pop(state, undoStack)
             } else if (isPersistableBoardItemEvent(event)) {
                 try {
-                    if (event.serial == undefined) {
+                    if (!isNotNull(event.serial)) {
                         // No serial == is local event.
                         if (!canWrite(state.accessLevel)) return state
                         redoStack.clear()
@@ -264,7 +265,7 @@ export function BoardStore(
         if (event.action === "board.join.denied") {
             state = { ...state, board: emptyBoard(event.boardId) }
             const loginStatus = sessionInfo.get().status
-            if (state.status !== "loading" && state.status != "joining") {
+            if (state.status !== "loading" && state.status !== "joining") {
                 console.error(`Got board.join.denied while in status ${state.status}`)
             }
             if (loginStatus === "logging-in-server") {
@@ -387,7 +388,7 @@ export function BoardStore(
                     return state
                 }
 
-                if (state.serverShadow.serial != event.initAtSerial)
+                if (state.serverShadow.serial !== event.initAtSerial)
                     throw Error(
                         `Trying to init at ${event.initAtSerial} with local serverShadow at ${state.serverShadow.serial}`,
                     )

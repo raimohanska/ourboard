@@ -38,7 +38,7 @@ export function imageDropHandler(
                     if (files.length === 0) {
                         return
                     }
-                    if (files.length != 1) {
+                    if (files.length !== 1) {
                         throw Error("Unexpected number of files: " + files.length)
                     }
                     const file = files[0]
