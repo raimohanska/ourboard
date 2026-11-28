@@ -26,7 +26,7 @@ export async function associateUserWithBoard(
                 [userId, boardId, lastOpened],
             )
         })
-    } catch (e) {
+    } catch {
         console.error(`Failed to associate user ${userId} with board ${boardId}`)
     }
 }
@@ -36,7 +36,7 @@ export async function dissociateUserWithBoard(userId: string, boardId: Id) {
         await inTransaction(async (client) => {
             await client.query(`DELETE FROM user_board WHERE user_id=$1 and board_id=$2`, [userId, boardId])
         })
-    } catch (e) {
+    } catch {
         console.error(`Failed to dissociate user ${userId} with board ${boardId}`)
     }
 }

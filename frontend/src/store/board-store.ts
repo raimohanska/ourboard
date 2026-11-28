@@ -33,7 +33,7 @@ import {
     isPersistableBoardItemEvent,
     newISOTimeStamp,
 } from "../../../common/src/domain"
-import { BoardLocalStore, LocalStorageBoard } from "./board-local-store"
+import { BoardLocalStore } from "./board-local-store"
 import { ServerConnection, getWebSocketRootUrl } from "./server-connection"
 import { UserSessionState, isLoginInProgress } from "./user-session-store"
 import { CRDTStore, WebSocketPolyfill } from "./crdt-store"
@@ -95,11 +95,6 @@ export function BoardStore(
     }
 
     const ACK_ID = "1"
-
-    type BoardStateFromLocalStorage = {
-        boardId: Id
-        storedInitialState: LocalStorageBoard | undefined
-    }
 
     function flushIfPossible(state: BoardState): BoardState {
         // Only flush when board is ready and we are not waiting for ack.

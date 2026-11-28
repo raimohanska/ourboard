@@ -8,7 +8,6 @@ export const CONTAINER_MARGIN = 1
 
 // This function is run recursively 'maxAttempts' times to find a good fit
 export function contentRect(cont: Container): G.Rect {
-    const { width, height } = cont
     const borderTop = (cont.fontSize ?? CONTAINER_MARGIN) * 2
     const otherBorders = CONTAINER_MARGIN
     const borderBottom = otherBorders

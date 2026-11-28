@@ -46,8 +46,6 @@ function clampIntoKeepingSize(rect: Rect, bounds: Rect) {
 }
 
 function growToProportions(rect: Rect, proportions: { width: number; height: number }) {
-    const width = rect.width
-    const height = rect.height
     const targetWidth = rect.height * (proportions.width / proportions.height)
     const targetHeight = rect.width * (proportions.height / proportions.width)
     if (targetWidth > rect.width) {

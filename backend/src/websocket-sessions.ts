@@ -202,7 +202,7 @@ export async function addSessionToBoard(
             // 5. Set the client to "ready" status so that new events will be flushed
             entry.status = "ready"
             entry.bufferedEvents = []
-        } catch (e) {
+        } catch {
             console.warn(
                 `Failed to bootstrap client on board ${boardId} at serial ${initAtSerial}. Sending full state.`,
             )

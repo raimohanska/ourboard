@@ -24,7 +24,7 @@ export const WsWrapper = (ws: uws.WebSocket<WsUserData>) => {
         send: (buffer: Buffer) => {
             try {
                 ws.send(buffer, false)
-            } catch (e) {
+            } catch {
                 ws.close()
             }
         },

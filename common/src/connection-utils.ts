@@ -154,8 +154,6 @@ function rerouteEndPoint(e: ConnectionEndPoint, from: ConnectionEndPoint, b: Boa
 }
 
 export function rerouteByNewControlPoints(c: Connection, controlPoints: Point[], b: Board): Connection {
-    const first = controlPoints[0]
-
     return {
         ...c,
         from: rerouteEndPoint(c.from, controlPoints[0] || c.to, b),

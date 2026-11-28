@@ -33,7 +33,7 @@ export const ImageView = ({
     dispatch: Dispatch
     assets: AssetStore
 }) => {
-    const { selected, onClick, onTouchStart } = itemSelectionHandler(
+    const { onClick, onTouchStart } = itemSelectionHandler(
         id,
         "image",
         focus,
@@ -43,7 +43,6 @@ export const ImageView = ({
         latestConnection,
         dispatch,
     )
-    const tool = toolController.tool
     return (
         <span
             className="image"

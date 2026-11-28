@@ -39,7 +39,7 @@ export function itemDragToMove(
                 // TODO: disable multiple selection in connect mode
 
                 if (t === "connect" || t === "line") {
-                    const { current, dragStartPosition } = items[0]
+                    const { current } = items[0]
                     const from = isConnectionAttachmentPoint(startPos, current) && t === "connect" ? current : startPos
                     connector.whileDragging(from, coordinateHelper.currentBoardCoordinates.get(), t)
                 } else {

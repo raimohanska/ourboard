@@ -25,7 +25,7 @@ export const getConfig = (): Config => {
     if (storageBackend.type === "LOCAL") {
         try {
             fs.mkdirSync(storageBackend.directory)
-        } catch (e) {}
+        } catch {}
     }
 
     const crdt = decodeOrThrow(CrdtConfigString, process.env.COLLABORATIVE_EDITING ?? "opt-in")
