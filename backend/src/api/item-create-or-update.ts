@@ -62,21 +62,19 @@ export const itemCreateOrUpdate = route
             console.log(`PUT item for board ${board.board.id} item ${itemId}: ${JSON.stringify(request.req.body)}`)
             const existingItem = board.board.items[itemId]
             if (existingItem) {
-                updateItem(
-                    board,
-                    rest.x ?? existingItem.x,
-                    rest.y ?? existingItem.y,
-                    type,
+                updateItem(board, {
+                    x: rest.x ?? existingItem.x,
+                    y: rest.y ?? existingItem.y,
                     text,
                     color,
                     container,
-                    rest.width ?? existingItem.width,
-                    rest.height ?? existingItem.height,
+                    width: rest.width ?? existingItem.width,
+                    height: rest.height ?? existingItem.height,
                     itemId,
                     replaceTextIfExists,
                     replaceColorIfExists,
                     replaceContainerIfExists,
-                )
+                })
             } else {
                 console.log(`Adding new item`)
                 addItem(board, type, text, color, container, itemId, rest)
@@ -87,18 +85,31 @@ export const itemCreateOrUpdate = route
 
 function updateItem(
     board: ServerSideBoardState,
-    x: number,
-    y: number,
-    type: "note",
-    text: string,
-    color: Color,
-    container: string | undefined,
-    width: number,
-    height: number,
-    itemId: string,
-    replaceTextIfExists: boolean | undefined,
-    replaceColorIfExists: boolean | undefined,
-    replaceContainerIfExists: boolean | undefined,
+    {
+        x,
+        y,
+        text,
+        color,
+        container,
+        width,
+        height,
+        itemId,
+        replaceTextIfExists,
+        replaceColorIfExists,
+        replaceContainerIfExists,
+    }: {
+        x: number
+        y: number
+        text: string
+        color: Color
+        container: string | undefined
+        width: number
+        height: number
+        itemId: string
+        replaceTextIfExists: boolean | undefined
+        replaceColorIfExists: boolean | undefined
+        replaceContainerIfExists: boolean | undefined
+    },
 ) {
     const existingItem = board.board.items[itemId]
 

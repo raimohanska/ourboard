@@ -98,7 +98,6 @@ const vAligns: VerticalAlign[] = ["top", "middle", "bottom"]
 
 export function getIfSame<I, P>(items: I[], get: (item: I) => P | null, defaultValue: P) {
     let align: P | null = null
-    items.forEach((item) => {})
     for (let i = 0; i < items.length; i++) {
         const item = items[i]
         const itemAlign = get(item)

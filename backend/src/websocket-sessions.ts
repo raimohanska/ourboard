@@ -2,7 +2,6 @@ import { OAuthAuthenticatedUser } from "../../common/src/authenticated-user"
 import {
     AccessLevel,
     AckJoinBoard,
-    AuthLogout,
     BoardHistoryEntry,
     CURSOR_POSITIONS_ACTION_TYPE,
     EventFromServer,
@@ -298,7 +297,7 @@ export async function setVerifiedUserForSession(
     return session.userInfo
 }
 
-export function logoutUser(event: AuthLogout, origin: WsWrapper) {
+export function logoutUser(origin: WsWrapper) {
     const session = getSession(origin)
     if (!session) {
         console.warn("Session not found for socket " + origin.id)

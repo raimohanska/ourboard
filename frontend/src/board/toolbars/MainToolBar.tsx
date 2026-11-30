@@ -81,7 +81,7 @@ export const MainToolBar = ({
         e.dataTransfer?.setDragImage(DND_GHOST_HIDING_IMAGE, 0, 0)
         elementStartPos = toolbarEl.get()!.getBoundingClientRect()
     }
-    const onDragEnd = (e: JSX.DragEvent) => {
+    const onDragEnd = () => {
         cursorPosAtStart = null
     }
     const onTouchMove = (e: JSX.TouchEvent) => {

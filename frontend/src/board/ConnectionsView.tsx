@@ -49,7 +49,7 @@ export const ConnectionsView = ({
         L.view(board, (b) => ({ is: b.items, cs: b.connections })),
         focus,
         L.view(zoom, "zoom"),
-        ({ is, cs }, f, z) => {
+        ({ is, cs }, f, _z) => {
             return cs
                 .filter((c) => !c.hidden)
                 .map((c) => {
@@ -104,7 +104,7 @@ export const ConnectionsView = ({
             <svg className="connections" style={svgElementStyle}>
                 <ListView
                     observable={connectionsWithItemsPopulated}
-                    renderObservable={(key, conn) => {
+                    renderObservable={(_key, conn) => {
                         const curve = L.combine(
                             L.view(conn, "from"),
                             L.view(conn, "to"),
@@ -148,7 +148,7 @@ export const ConnectionsView = ({
         style: ConnectionEndStyle
         selected: boolean
     }
-    function ConnectionNode(key: string, cNode: L.Property<ConnectionNodeProps>) {
+    function ConnectionNode(_key: string, cNode: L.Property<ConnectionNodeProps>) {
         function onRef(el: HTMLDivElement) {
             const { id, type } = cNode.get()
             existingConnectionHandler(el, id, type, coordinateHelper, board, dispatch)

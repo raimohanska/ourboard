@@ -40,7 +40,7 @@ export async function handleCommonEvent(socket: WsWrapper, appEvent: AppEvent): 
         case "auth.logout": {
             const session = getSession(socket)
             if (session && session.userInfo.userType === "authenticated") {
-                logoutUser(appEvent, socket)
+                logoutUser(socket)
                 console.log(`${session.userInfo.name} logged out`)
             }
             socket.close()

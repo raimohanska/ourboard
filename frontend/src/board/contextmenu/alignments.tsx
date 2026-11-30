@@ -104,10 +104,10 @@ export function alignmentsSubMenu(axis: Axis, props: SubmenuProps) {
 
     const getCenterCoordinate: GetCoordinate = (item, min, max, axis) => (min + max - getItemSize(item, axis)) / 2
 
-    const getMaxCoordinate: GetCoordinate = (item, min, max, axis) => max - getItemSize(item, axis)
+    const getMaxCoordinate: GetCoordinate = (item, _min, max, axis) => max - getItemSize(item, axis)
 
     const getDistributedCoordinate: GetCoordinate = (
-        item,
+        _item,
         min,
         max,
         _,

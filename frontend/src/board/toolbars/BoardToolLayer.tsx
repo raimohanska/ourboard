@@ -50,7 +50,7 @@ export const BoardToolLayer = ({
 
     return (
         <div className={L.view(accessLevel, (l) => "tool-layer " + (canWrite(l) ? "" : " read-only"))}>
-            <BoardViewMessage {...{ boardAccessStatus, sessionState, board }} />
+            <BoardViewMessage {...{ boardAccessStatus, sessionState }} />
 
             <div className="navigation-toolbar">
                 <BackToAllBoardsLink />
