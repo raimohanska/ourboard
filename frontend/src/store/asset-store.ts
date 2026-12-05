@@ -112,11 +112,12 @@ function isAssetPut(e: AppEvent): e is AssetPutUrlResponse {
     return e.action === "asset.put.response"
 }
 
-function getAssetPutResponse(_assetId: string, events: L.EventStream<AppEvent>): Promise<AssetURL> {
+function getAssetPutResponse(assetId: string, events: L.EventStream<AppEvent>): Promise<AssetURL> {
     return new Promise((resolve) => {
         events
             .pipe(
                 L.filter(isAssetPut),
+                L.filter((e) => e.assetId === assetId),
                 L.map((e) => e.signedUrl),
                 L.take(1),
             )
