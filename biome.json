@@ -39,7 +39,6 @@
             "preset": "none",
             "correctness": {
                 "preset": "recommended",
-                "noUnusedFunctionParameters": "off",
                 "useParseIntRadix": "error"
             },
             "suspicious": {

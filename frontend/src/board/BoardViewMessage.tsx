@@ -1,6 +1,5 @@
 import { h } from "harmaja"
 import * as L from "lonna"
-import { Board } from "../../../common/src/domain"
 import { signIn } from "../google-auth"
 import { BoardAccessStatus } from "../store/board-store"
 import { UserSessionState } from "../store/user-session-store"
@@ -8,11 +7,9 @@ import { UserSessionState } from "../store/user-session-store"
 export const BoardViewMessage = ({
     boardAccessStatus,
     sessionState,
-    board,
 }: {
     boardAccessStatus: L.Property<BoardAccessStatus>
     sessionState: L.Property<UserSessionState>
-    board: L.Property<Board>
 }) => {
     // TODO: login may be disabled due to Incognito mode or other reasons
     return L.combine(boardAccessStatus, L.view(sessionState, "status"), (s: BoardAccessStatus, sessionStatus) => {

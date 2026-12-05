@@ -11,7 +11,6 @@ import { OtherUsersView } from "./OtherUsersView"
 import { SharingModalDialog } from "./SharingModalDialog"
 import { UserInfoView } from "./UserInfoView"
 import { Rect } from "../../../../common/src/geometry"
-import { CRDTStore } from "../../store/crdt-store"
 import * as uuid from "uuid"
 
 export function BoardViewHeader({
@@ -24,7 +23,6 @@ export function BoardViewHeader({
     eventsFromServer,
     viewRect,
     online,
-    crdtStore,
 }: {
     usersOnBoard: L.Property<UserSessionInfo[]>
     board: L.Property<Board>
@@ -35,7 +33,6 @@ export function BoardViewHeader({
     eventsFromServer: L.EventStream<EventFromServer>
     viewRect: L.Property<Rect>
     online: L.Property<boolean>
-    crdtStore: CRDTStore
 }) {
     const editingAtom = L.atom(false)
     const nameAtom = L.atom(

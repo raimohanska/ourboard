@@ -78,7 +78,7 @@ export function imageUploadHandler(
 type ImageInfo = { type: "image"; width: number; height: number }
 
 function imageDimensions(file: File): Promise<ImageInfo | null> {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
         const img = new Image()
 
         // the following handler will fire after the successful loading of the image

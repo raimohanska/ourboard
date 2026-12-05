@@ -5,7 +5,7 @@ import { BoldIcon, ItalicIcon, UnderlineIcon } from "../../components/Icons"
 import { canChangeTextFormat } from "../board-permissions"
 import { SubmenuProps } from "./ContextMenuView"
 
-export function textFormatsMenu({ board, focusedItems, dispatch }: SubmenuProps) {
+export function textFormatsMenu({ focusedItems, dispatch }: SubmenuProps) {
     const textItems = L.view(focusedItems, (items) =>
         items.items.filter((i) => isTextItem(i) && i.crdt === CrdtEnabled),
     )

@@ -39,7 +39,7 @@ export function onBoardItemDrag(
             preventDefault: () => e.preventDefault(),
         }
     }
-    const touch2DragEnd = (e: TouchEvent): DragEnd => {
+    const touch2DragEnd = (): DragEnd => {
         return {
             stopPropagation: () => {},
         }
@@ -132,7 +132,7 @@ export function onBoardItemDrag(
     const onTouchEnd = (e: TouchEvent) => {
         e.preventDefault()
         if (isSingleTouch(e)) {
-            dragEnd(touch2DragEnd(e))
+            dragEnd(touch2DragEnd())
         }
     }
     const onDragEnd = (e: DragEvent) => {

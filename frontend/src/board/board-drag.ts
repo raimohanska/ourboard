@@ -82,7 +82,7 @@ export function boardDragHandler({
         el.addEventListener(
             "drag",
             _.throttle(
-                (e: DragEvent) => {
+                () => {
                     const coords = coordinateHelper.currentBoardCoordinates.get()
                     current.set(coords)
                     const da = dragAction.get()

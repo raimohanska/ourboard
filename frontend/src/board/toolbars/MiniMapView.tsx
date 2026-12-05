@@ -34,7 +34,7 @@ export const MiniMapView = ({
     })
     let startDrag: JSX.DragEvent | null = null
     let startViewRect: Rect | null = null
-    function onDragEnd(e: JSX.DragEvent) {
+    function onDragEnd() {
         startDrag = null
     }
     function onDragStart(e: JSX.DragEvent) {
@@ -107,7 +107,7 @@ export const MiniMapView = ({
         </div>
     )
 
-    function renderItem(id: string, item: L.Property<Item>) {
+    function renderItem(_id: string, item: L.Property<Item>) {
         const style = L.view(item, minimapAspectRatio, (item, ratio) => ({
             left: item.x * ratio + "px",
             top: item.y * ratio + "px",

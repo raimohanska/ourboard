@@ -14,7 +14,7 @@ export function assetStore(
     let dataURLs: Record<AssetId, AssetURL> = {}
 
     function assetExists(assetId: string): Promise<boolean> {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             if (
                 Object.values(board.get()!.items).find(
                     (i) => (i.type === "image" || i.type === "video") && i.assetId === assetId && i.src,
@@ -33,7 +33,7 @@ export function assetStore(
         return new Promise((resolve, reject) => {
             const reader = new FileReader()
             reader.readAsDataURL(file)
-            reader.addEventListener("loadend", async (x) => {
+            reader.addEventListener("loadend", async () => {
                 if (typeof reader.result !== "string") {
                     throw Error("Unexpected result type " + reader.result)
                 }
@@ -117,6 +117,7 @@ function getAssetPutResponse(assetId: string, events: L.EventStream<AppEvent>): 
         events
             .pipe(
                 L.filter(isAssetPut),
+                L.filter((e) => e.assetId === assetId),
                 L.map((e) => e.signedUrl),
                 L.take(1),
             )

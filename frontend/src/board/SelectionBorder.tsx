@@ -59,7 +59,7 @@ export const SelectionBorder = ({
                 focus,
                 coordinateHelper,
                 false,
-                (b, startPos, items, connections, xDiff, yDiff) => {
+                (b, _startPos, items, _connections, xDiff, yDiff) => {
                     const updatedItems = items.map(({ current, dragStartPosition }) => {
                         const maintainAspectRatio =
                             current.type === "image" || (current.type === "note" && current.shape !== "rect")

@@ -79,7 +79,7 @@ export function GenericServerConnection(
         connectionStatus.set("connecting")
         console.log("Connecting to " + currentSocketAddress)
         const ws = createSocket(currentSocketAddress)
-        ws.addEventListener("error", (e) => {
+        ws.addEventListener("error", () => {
             if (ws === socket) {
                 console.error("Web socket error")
                 void reconnect()

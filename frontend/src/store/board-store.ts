@@ -525,7 +525,7 @@ export function BoardStore(
     const sessionStatus = L.view(sessionInfo, (s) => s.status)
     const ss = sessionStatus.pipe(
         L.changes,
-        L.scan([sessionStatus.get(), sessionStatus.get()] as const, ([a, b], next) => [b, next] as const),
+        L.scan([sessionStatus.get(), sessionStatus.get()] as const, ([, b], next) => [b, next] as const),
         L.applyScope(globalScope),
     )
     ss.onChange(([prev, s]) => {

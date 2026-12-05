@@ -103,7 +103,7 @@ const RecentBoardsView = ({ recentBoards, boardName }: { recentBoards: RecentBoa
     const matchingBoards = L.view(recentBoards.recentboards, filter, (bs, f) =>
         bs.filter((b) => b.name.toLowerCase().includes(f.toLowerCase())),
     )
-    const boardsToShow = L.view(matchingBoards, limit, sort, filter, (bs, l, s, f) =>
+    const boardsToShow = L.view(matchingBoards, limit, sort, filter, (bs, l, s) =>
         R.pipe(
             R.sortWith([R.descend(R.prop("opened"))]),
             (bs: RecentBoard[]) => bs.slice(0, l),

@@ -89,7 +89,7 @@ export function GenericOIDCAuthProvider(config: GenericOAuthConfig): AuthProvide
     }
 
     const logout = shouldHandleLogout
-        ? async (req: Request, res: Response) => {
+        ? async (_req: Request, res: Response) => {
               res.redirect(await getLogoutUrl())
           }
         : undefined

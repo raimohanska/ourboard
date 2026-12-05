@@ -86,7 +86,7 @@ export const startExpressServer = (httpPort?: number, httpsPort?: number): (() =
             .end()
     })
 
-    app.get("/b/:boardId", async (req, res) => {
+    app.get("/b/:boardId", async (_req, res) => {
         res.sendFile(path.resolve("../frontend/dist/index.html"))
     })
 
@@ -144,7 +144,7 @@ function startWs(http: any, app: express.Express) {
 
     const signedPutUrl = createGetSignedPutUrl(getConfig().storageBackend)
 
-    ws.app.ws("/socket/lobby", (socket, req) => {
+    ws.app.ws("/socket/lobby", (socket) => {
         connectionHandler(WsWrapper(socket), handleBoardEvent(null, signedPutUrl))
     })
     ws.app.ws("/socket/board/:boardId", (socket, req) => {
