@@ -18,7 +18,6 @@ import { LocalStorageBoard } from "./board-local-store"
 import { sleep } from "../../../common/src/sleep"
 import { isNotNull } from "../../../common/src/isNotNull"
 import { mkBootStrapEvent } from "../../../common/src/migration"
-import * as WebSocket from "ws"
 
 const otherUserEventAttributes = { user: { userType: "unidentified", nickname: "joe" }, timestamp: "0" } as const
 const localUser = { userType: "unidentified", nickname: "" } as const
@@ -291,7 +290,7 @@ async function initBoardStore({
         connected,
         send,
         bufferedServerEvents: serverEvents,
-        sentUIEvents: null as any, // not used by BoardStore,
+        sentUIEvents: L.never<UIEvent>(),
         newSocket: function () {},
     }
 
@@ -304,7 +303,7 @@ async function initBoardStore({
         storeBoardState: async () => {},
     }
 
-    const store = BoardStore(boardId, connection, sessionInfo, localStore, WebSocket as any)
+    const store = BoardStore(boardId, connection, sessionInfo, localStore)
 
     expect(store.state.get().board).toEqual(undefined)
     expect(store.state.get().queue).toEqual([])
@@ -344,7 +343,7 @@ async function initBoardStore({
                 action: "board.init.diff",
                 first: true,
                 last: true,
-                recentEvents: serverSideHistory!.filter((e) => e.serial! > initAtSerial),
+                recentEvents: serverSideHistory.filter((e) => isNotNull(e.serial) && e.serial > initAtSerial),
                 boardAttributes: getBoardAttributes(serverSideBoard),
                 initAtSerial,
                 accessLevel: "read-write",

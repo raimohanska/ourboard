@@ -2,6 +2,7 @@ import { Browser, Locator, Page, expect, selectors, test } from "@playwright/tes
 import { DashboardPage, navigateToDashboard } from "./DashboardPage"
 import { sleep } from "../../../common/src/sleep"
 import { assertNotNull } from "../../../common/src/assertNotNull"
+import type { BoardWindow } from "../../../frontend/src/store/server-connection"
 
 export async function navigateToBoard(page: Page, browser: Browser, boardId: string) {
     selectors.setTestIdAttribute("data-test")
@@ -95,17 +96,17 @@ export function BoardPage(page: Page, browser: Browser) {
         await test.step("Select text " + text, async () => {
             // below code selects the given word from the line. text is the word I want to //select
             await el.evaluate((element, text: string) => {
-                const selection = window.getSelection()!
+                const selection = window.getSelection()
+                if (!selection) throw Error("Selection unavailable")
                 const content = (element as HTMLElement).innerText
                 const range = document.createRange()
                 const index = content.indexOf(text)
                 if (index === -1) {
                     throw Error(`Text ${text} not found in ${content}`)
                 }
-                const textNode = element.firstChild!
-                console.log("Textnode", textNode.textContent)
+                const textNode = element.firstChild
+                if (!(textNode instanceof Text)) throw Error("Expected a text node")
                 range.setStart(textNode, index)
-                console.log("Length", (textNode.textContent as any).length)
                 range.setEnd(textNode, index + text.length)
                 selection.removeAllRanges()
                 selection.addRange(range)
@@ -331,7 +332,9 @@ export function BoardPage(page: Page, browser: Browser) {
         },
         async setOfflineMode(offline: boolean) {
             await page.evaluate((offline) => {
-                ;(window as any).forceOffline.set(offline)
+                const boardWindow: BoardWindow = window
+                if (!boardWindow.forceOffline) throw Error("Board connection is unavailable")
+                boardWindow.forceOffline.set(offline)
             }, offline)
             if (offline) {
                 await expect(page.locator(".offline-status")).toBeVisible()

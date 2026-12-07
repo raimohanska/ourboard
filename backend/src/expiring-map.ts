@@ -1,7 +1,7 @@
-export function AutoExpiringMap<V extends any>(ttlSeconds: number) {
+export function AutoExpiringMap<V>(ttlSeconds: number) {
     const timers = new Map<string | number, NodeJS.Timeout | undefined>()
     const data: Record<string, V> = {}
-    const listeners: ((v: Record<string, V>) => any)[] = []
+    const listeners: ((v: Record<string, V>) => void)[] = []
     const proxy = new Proxy(data, {
         set(target, key, value) {
             if (typeof key === "symbol") return false
@@ -26,9 +26,7 @@ export function AutoExpiringMap<V extends any>(ttlSeconds: number) {
     })
 
     const setExpiryTimer = (key: string | number) => {
-        if (timers.has(key)) {
-            clearTimeout(timers.get(key)!)
-        }
+        clearTimeout(timers.get(key))
 
         timers.set(
             key,
@@ -44,10 +42,10 @@ export function AutoExpiringMap<V extends any>(ttlSeconds: number) {
         has: (key: string) => !!proxy[key],
         entries: () => Object.entries(proxy),
         delete: (key: string) => delete proxy[key],
-        set: (key: string, value: any) => {
+        set: (key: string, value: V) => {
             proxy[key] = value
         },
-        onChange: (fn: (v: Record<string, V>) => any) => {
+        onChange: (fn: (v: Record<string, V>) => void) => {
             listeners.push(fn)
             return autoExpiringMap
         },

@@ -7,7 +7,7 @@ export function possiblyRequireAuth(app: Express) {
     if (REQUIRE_AUTH) {
         // Require authentication for all resources except the URLs bound by setupAuth above
         app.use("/", (req: Request, res: Response, next: NextFunction) => {
-            if (!getAuthenticatedUser(req)) {
+            if (!getAuthenticatedUser(req, res)) {
                 res.redirect("/login")
             } else {
                 next()

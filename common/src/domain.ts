@@ -12,7 +12,7 @@ export function newISOTimeStamp(): ISOTimeStamp {
     return new Date().toISOString()
 }
 
-export function optional<T extends t.Type<any>>(c: T) {
+export function optional<T extends t.Mixed>(c: T) {
     return t.union([c, t.undefined, t.null])
 }
 
@@ -133,7 +133,12 @@ export const ITEM_TYPES = {
     CONTAINER: "container",
 } as const
 export type ItemType = (typeof ITEM_TYPES)[keyof typeof ITEM_TYPES]
-export type QuillDelta = any // TODO: define this properly
+export type QuillDeltaOperation = (
+    | { insert: string | Record<string, unknown>; retain?: never; delete?: never }
+    | { retain: number; insert?: never; delete?: never }
+    | { delete: number; insert?: never; retain?: never }
+) & { attributes?: Record<string, unknown> }
+export type QuillDelta = QuillDeltaOperation[]
 export type TextItemProperties = ItemProperties & {
     text: string
     fontSize?: number
@@ -487,7 +492,7 @@ export const isBoardItemEvent = (a: AppEvent): a is BoardItemEvent =>
     a.action === "board.rename" ||
     a.action === "board.setAccessPolicy"
 
-export const isPersistableBoardItemEvent = (e: any): e is PersistableBoardItemEvent =>
+export const isPersistableBoardItemEvent = (e: AppEvent): e is PersistableBoardItemEvent =>
     isBoardItemEvent(e) && !["item.lock", "item.unlock"].includes(e.action)
 
 export const isBoardHistoryEntry = (e: AppEvent): e is BoardHistoryEntry =>
@@ -623,7 +628,7 @@ export const isContainedBy =
     (boardOrItems: Board | Record<string, Item>, parentCandidate: Item) =>
     (i: Item): boolean => {
         if (!i.containerId) return false
-        if (i.containerId === parentCandidate!.id) return true
+        if (i.containerId === parentCandidate.id) return true
         const itemsOnBoard = getItems(boardOrItems)
         const parent = findItem(itemsOnBoard)(i.containerId)
         if (i.containerId === i.id) throw Error("Self-contained")

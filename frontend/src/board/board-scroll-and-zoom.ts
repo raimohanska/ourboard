@@ -94,6 +94,8 @@ export function boardScrollAndZoomHandler(
     )
 
     const viewRect = L.atom(viewRectProp, (newRect) => {
+        const el = scrollElement.get()
+        if (!el) return
         const currentRect = viewRectProp.get()
         const factor = newRect.width / currentRect.width
         zoom.modify((z) => ({ ...z, quickZoom: z.quickZoom / factor }))
@@ -101,8 +103,8 @@ export function boardScrollAndZoomHandler(
         const newX = coordinateHelper.emToBoardPx(newRect.x) / factor
         const newY = coordinateHelper.emToBoardPx(newRect.y) / factor
 
-        scrollElement.get()!.scrollLeft = newX
-        scrollElement.get()!.scrollTop = newY
+        el.scrollLeft = newX
+        el.scrollTop = newY
     })
 
     function wheelZoomHandler(event: WheelEvent) {
@@ -184,23 +186,26 @@ export function boardScrollAndZoomHandler(
 
     let scaleStart: number | null = null
 
-    function onGestureStart(e: any) {
+    // Safari's non-standard GestureEvent isn't in the DOM typings
+    type GestureEvent = Event & { scale?: unknown }
+
+    function onGestureStart(e: GestureEvent) {
         e.preventDefault()
-        const scale = typeof e.scale === "number" && (e.scale as number)
+        const scale = typeof e.scale === "number" && e.scale
         if (scale) {
             scaleStart = (zoom.get().quickZoom * zoom.get().zoom) / scale
         }
     }
 
-    function onGestureChange(e: any) {
+    function onGestureChange(e: GestureEvent) {
         e.preventDefault()
-        const scale = typeof e.scale === "number" && (e.scale as number)
+        const scale = typeof e.scale === "number" && e.scale
         if (scale && scaleStart) {
             adjustZoom({ setZoom: scale * scaleStart }, "preserveCursor")
         }
     }
 
-    function onGestureEnd(e: any) {
+    function onGestureEnd(e: GestureEvent) {
         onGestureChange(e)
         scaleStart = null
     }

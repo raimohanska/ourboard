@@ -3,6 +3,9 @@ import { arrayToRecordById, toArray } from "./arrays"
 import { resolveEndpoint } from "./connection-utils"
 import { Board, BoardHistoryEntry, Container, Connection, defaultBoardSize, Id, Item, Serial } from "./domain"
 
+type LegacyConnectionEvent = BoardHistoryEntry & { connection: Connection | Connection[] }
+type LegacyConnectionIdEvent = BoardHistoryEntry & { connectionId: Id | Id[] }
+
 export function mkBootStrapEvent(boardId: Id, snapshot: Board, serial: Serial = 1) {
     return {
         action: "item.bootstrap",
@@ -12,7 +15,7 @@ export function mkBootStrapEvent(boardId: Id, snapshot: Board, serial: Serial = 
         timestamp: new Date().toISOString(),
         user: { nickname: "admin", userType: "system" },
         serial,
-    } as BoardHistoryEntry
+    } satisfies BoardHistoryEntry
 }
 
 export function migrateBoard(origBoard: Board) {
@@ -55,7 +58,7 @@ export function migrateBoard(origBoard: Board) {
 
 function migrateConnection(c: Connection): Connection {
     c =
-        c.fromStyle && c.fromStyle !== ("white-dot" as any) && c.toStyle && c.pointStyle
+        c.fromStyle && (c.fromStyle as string) !== "white-dot" && c.toStyle && c.pointStyle
             ? c
             : { ...c, fromStyle: "black-dot", toStyle: "arrow", pointStyle: "black-dot" }
     c = c.action !== undefined ? c : { ...c, action: "connect" }
@@ -99,15 +102,15 @@ function migrateItem(item: Item, migratedItems: Item[], boardItems: Record<strin
 export function migrateEvent(event: BoardHistoryEntry): BoardHistoryEntry {
     if (event.action === "connection.add") {
         if (!isArray(event.connections)) {
-            return { ...event, connections: toArray((event as any).connection) }
+            return { ...event, connections: toArray((event as LegacyConnectionEvent).connection) }
         }
     } else if (event.action === "connection.modify") {
         if (!isArray(event.connections)) {
-            return { ...event, connections: toArray((event as any).connection) }
+            return { ...event, connections: toArray((event as LegacyConnectionEvent).connection) }
         }
     } else if (event.action === "connection.delete") {
         if (!isArray(event.connectionIds)) {
-            return { ...event, connectionIds: toArray((event as any).connectionId) }
+            return { ...event, connectionIds: toArray((event as LegacyConnectionIdEvent).connectionId) }
         }
     } else if (event.action === "item.move") {
         if (!event.connections) {

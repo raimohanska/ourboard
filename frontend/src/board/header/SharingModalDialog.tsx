@@ -26,7 +26,8 @@ export const SharingModalDialog = ({
         setTimeout(() => copied.set(false), 3000)
     }
     function saveChanges() {
-        dispatch({ action: "board.setAccessPolicy", boardId: board.get().id, accessPolicy: accessPolicy.get()! })
+        const policy = accessPolicy.get()
+        if (policy) dispatch({ action: "board.setAccessPolicy", boardId: board.get().id, accessPolicy: policy })
         dismiss()
     }
     const adminAccess = L.view(

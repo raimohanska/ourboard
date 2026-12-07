@@ -8,11 +8,11 @@ export function imageDropHandler(
     boardElement: L.Atom<HTMLElement | null>,
     assets: AssetStore,
     focus: L.Atom<BoardFocus>,
-    uploadImageFile: (file: File) => Promise<void>,
+    uploadImageFile: (file: Blob) => Promise<void>,
 ) {
     boardElement.forEach((el) => {
         if (el) {
-            function preventDefaults(e: any) {
+            function preventDefaults(e: Event) {
                 e.preventDefault()
                 e.stopPropagation()
             }
@@ -26,15 +26,16 @@ export function imageDropHandler(
                     return // was dragging an item
                 }
 
-                const url = e.dataTransfer?.getData("URL")
+                const data = e.dataTransfer
+                if (!data) return
+                const url = data.getData("URL")
                 if (url) {
                     // Try direct fetch first, and on CORS error fall back to letting the server request it
                     const res = await fetch(url).catch(() => assets.getExternalAssetAsBytes(url))
                     const blob = await res.blob()
-                    await uploadImageFile(blob as any)
+                    await uploadImageFile(blob)
                 } else {
-                    let dt = e.dataTransfer
-                    let files = dt!.files
+                    const files = data.files
                     if (files.length === 0) {
                         return
                     }
@@ -49,14 +50,14 @@ export function imageDropHandler(
     })
 }
 
-export type ImageUploadFunction = (file: File) => Promise<void>
+export type ImageUploadFunction = (file: Blob) => Promise<void>
 export function imageUploadHandler(
     assets: AssetStore,
     coordinateHelper: BoardCoordinateHelper,
     onAdd: (item: Item) => void,
     onURL: (id: string, url: AssetURL) => void,
 ): ImageUploadFunction {
-    return async (file: File): Promise<void> => {
+    return async (file: Blob): Promise<void> => {
         const info = await imageDimensions(file)
         if (!info) {
             console.log("File is not an image")
@@ -77,7 +78,7 @@ export function imageUploadHandler(
 
 type ImageInfo = { type: "image"; width: number; height: number }
 
-function imageDimensions(file: File): Promise<ImageInfo | null> {
+function imageDimensions(file: Blob): Promise<ImageInfo | null> {
     return new Promise((resolve) => {
         const img = new Image()
 

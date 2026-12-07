@@ -59,7 +59,11 @@ export const handleBoardEvent =
                 return true
             }
 
-            let board = (await getBoard(appEvent.boardId))!
+            const board = await getBoard(appEvent.boardId)
+            if (!board) {
+                session.sendEvent({ action: "board.join.denied", boardId: appEvent.boardId, reason: "not found" })
+                return true
+            }
 
             const accessPolicy = board.board.accessPolicy
             const accessLevel = checkBoardAccess(accessPolicy, session.userInfo)

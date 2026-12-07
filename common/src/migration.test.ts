@@ -16,6 +16,10 @@ import {
 } from "./domain"
 import { migrateBoard, migrateEvent } from "./migration"
 
+// Legacy boards and events predate the current domain types, so they can't be typed as Board or BoardHistoryEntry
+// biome-ignore lint/suspicious/noExplicitAny: deliberately loose legacy-migration test fixtures
+type LegacyFixture = any
+
 describe("Migration", () => {
     describe("Migrate board", () => {
         it("Migrates boards correctly", () => {
@@ -56,7 +60,7 @@ describe("Migration", () => {
                 items: ["a", "b"],
             }
 
-            const legacyBoard: any = {
+            const legacyBoard: LegacyFixture = {
                 id: "foo",
                 name: "board with no size, where containers have items property and items do not have containerId property",
                 items: [
@@ -107,7 +111,9 @@ describe("Migration", () => {
         it("Sets connection end styles", () => {
             const b: Board = {
                 ...exampleBoard,
-                connections: [{ from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, id: "asfdoi", controlPoints: [] } as any],
+                connections: [
+                    { from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, id: "asfdoi", controlPoints: [] } as LegacyFixture,
+                ],
             }
 
             expect(migrateBoard(b)).toEqual({
@@ -142,7 +148,7 @@ describe("Migration", () => {
                         ...headers,
                         action: "connection.add",
                         connection,
-                    } as any) as AddConnection
+                    } as LegacyFixture) as AddConnection
                 ).connections,
             ).toEqual([connection])
             expect(
@@ -151,7 +157,7 @@ describe("Migration", () => {
                         ...headers,
                         action: "connection.add",
                         connection: [connection],
-                    } as any) as AddConnection
+                    } as LegacyFixture) as AddConnection
                 ).connections,
             ).toEqual([connection])
         })
@@ -164,7 +170,7 @@ describe("Migration", () => {
                         ...headers,
                         action: "connection.modify",
                         connection,
-                    } as any) as ModifyConnection
+                    } as LegacyFixture) as ModifyConnection
                 ).connections,
             ).toEqual([connection])
             expect(
@@ -173,7 +179,7 @@ describe("Migration", () => {
                         ...headers,
                         action: "connection.modify",
                         connection: [connection],
-                    } as any) as ModifyConnection
+                    } as LegacyFixture) as ModifyConnection
                 ).connections,
             ).toEqual([connection])
         })
@@ -186,7 +192,7 @@ describe("Migration", () => {
                         ...headers,
                         action: "connection.delete",
                         connectionId,
-                    } as any) as DeleteConnection
+                    } as LegacyFixture) as DeleteConnection
                 ).connectionIds,
             ).toEqual([connectionId])
             expect(
@@ -195,7 +201,7 @@ describe("Migration", () => {
                         ...headers,
                         action: "connection.delete",
                         connectionId: [connectionId],
-                    } as any) as DeleteConnection
+                    } as LegacyFixture) as DeleteConnection
                 ).connectionIds,
             ).toEqual([connectionId])
         })
@@ -207,7 +213,7 @@ describe("Migration", () => {
                         ...headers,
                         action: "item.move",
                         items: [],
-                    } as any) as MoveItem
+                    } as LegacyFixture) as MoveItem
                 ).connections,
             ).toEqual([])
         })
@@ -219,7 +225,7 @@ describe("Migration", () => {
                         ...headers,
                         action: "item.delete",
                         itemIds: [],
-                    } as any) as DeleteItem
+                    } as LegacyFixture) as DeleteItem
                 ).connectionIds,
             ).toEqual([])
         })
@@ -231,7 +237,7 @@ describe("Migration", () => {
                         ...headers,
                         action: "item.add",
                         items: [],
-                    } as any) as AddItem
+                    } as LegacyFixture) as AddItem
                 ).connections,
             ).toEqual([])
         })

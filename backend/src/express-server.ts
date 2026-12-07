@@ -76,7 +76,7 @@ export const startExpressServer = (httpPort?: number, httpsPort?: number): (() =
 
         protocol
             .request(src, (upstreamResponse) => {
-                res.writeHead(upstreamResponse.statusCode!, upstreamResponse.headers)
+                res.writeHead(upstreamResponse.statusCode ?? 502, upstreamResponse.headers)
                 upstreamResponse
                     .pipe(res, {
                         end: true,
@@ -139,7 +139,7 @@ export const startExpressServer = (httpPort?: number, httpsPort?: number): (() =
     return stop
 }
 
-function startWs(http: any, app: express.Express) {
+function startWs(http: Http.Server | Https.Server, app: express.Express) {
     const ws: expressWs.Instance = expressWs(app, http)
 
     const signedPutUrl = createGetSignedPutUrl(getConfig().storageBackend)

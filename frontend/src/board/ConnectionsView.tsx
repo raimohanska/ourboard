@@ -1,3 +1,4 @@
+import { Bezier } from "bezier-js"
 import { Fragment, h, ListView } from "harmaja"
 import * as L from "lonna"
 import { findAttachmentLocation, resolveItemEndpoint } from "../../../common/src/connection-utils"
@@ -163,7 +164,7 @@ export const ConnectionsView = ({
                 return null
             }
             const [thisEnd, otherEnd] = cn.type === "from" ? [conn.from, conn.to] : [conn.to, conn.from]
-            const bez = bezierCurveFromPoints(
+            const bez = Bezier.quadraticFromPoints(
                 otherEnd.point,
                 getControlPoint(otherEnd.point, thisEnd.point, conn.controlPoints),
                 thisEnd.point,
@@ -221,8 +222,6 @@ export const ConnectionsView = ({
     }
 }
 
-// @ts-expect-error
-import { Bezier } from "bezier-js"
 import { findNearestAttachmentLocationForConnectionNode, resolveEndpoint } from "../../../common/src/connection-utils"
 import { emptySet, toggleInSet } from "../../../common/src/sets"
 import { BoardZoom } from "./board-scroll-and-zoom"
@@ -234,7 +233,7 @@ function quadraticCurveSVGPath(from: Point, to: Point, controlPoints: Point[]) {
         return "M" + from.x + " " + from.y + " Q " + midPoint.x + " " + midPoint.y + " " + to.x + " " + to.y
     } else {
         const peakPointOfCurve = controlPoints[0]
-        const bez = bezierCurveFromPoints(from, peakPointOfCurve, to)
+        const bez = Bezier.quadraticFromPoints(from, peakPointOfCurve, to)
         return bez
             .getLUT()
             .reduce(
@@ -248,8 +247,4 @@ function getControlPoint(from: Point, to: Point, controlPoints: Point[]) {
     if (controlPoints.length > 0) return controlPoints[0]
     // fallback if no control points: midpoint
     return { x: (to.x + from.x) * 0.5, y: (to.y + from.y) * 0.5 }
-}
-
-function bezierCurveFromPoints(from: Point, middle: Point, to: Point): any {
-    return Bezier.quadraticFromPoints(from, middle, to)
 }

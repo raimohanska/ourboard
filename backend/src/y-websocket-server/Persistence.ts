@@ -2,7 +2,7 @@ import * as Y from "yjs"
 
 export interface Persistence {
     bindState: (docName: string, ydoc: Y.Doc) => Promise<void>
-    writeState: (docName: string, ydoc: Y.Doc) => Promise<any>
+    writeState: (docName: string, ydoc: Y.Doc) => Promise<void>
 }
 
 export function createLevelDbPersistence(persistenceDir: string): Persistence {

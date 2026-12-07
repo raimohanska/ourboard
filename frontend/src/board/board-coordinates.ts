@@ -147,8 +147,7 @@ export function boardCoordinateHelper(
     )
 
     function scrollByPixels(diffPixels: { x: number; y: number }) {
-        scrollElem.get()!.scrollLeft += diffPixels.x
-        scrollElem.get()!.scrollTop += diffPixels.y
+        scrollElem.get()?.scrollBy(diffPixels.x, diffPixels.y)
     }
 
     function scrollByBoardCoordinates(diffEm: { x: number; y: number }) {
@@ -171,5 +170,6 @@ export function boardCoordinateHelper(
         emToBoardPx,
         pxToEm,
         scrollByBoardCoordinates,
+        scrollByPixels,
     }
 }

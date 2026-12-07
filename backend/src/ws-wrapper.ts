@@ -7,9 +7,9 @@ export const WsWrapper = (ws: WebSocket) => {
         ws.addEventListener("error", f)
     }
     const onMessage = (f: (msg: object) => void) => {
-        ws.addEventListener("message", (msg: any) => {
+        ws.addEventListener("message", (msg: WebSocket.MessageEvent) => {
             try {
-                f(JSON.parse(msg.data))
+                f(JSON.parse(String(msg.data)))
             } catch (e) {
                 console.error("Error in WsWrapper/onMessage. Closing connection.", e)
                 ws.close()

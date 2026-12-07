@@ -23,7 +23,9 @@ export const HTMLEditableSpan = (props: EditableSpanProps) => {
     editingThis.pipe(L.changes).forEach((editing) => {
         if (editing) {
             setTimeout(() => {
-                editableElement.get()!.focus()
+                const el = editableElement.get()
+                if (!el) return
+                el.focus()
                 if (!IS_TOUCHSCREEN) {
                     // On iPhone at least the selectAll command prevent the keyboard from showing up
                     document.execCommand("selectAll", false)
@@ -85,15 +87,15 @@ export const HTMLEditableSpan = (props: EditableSpanProps) => {
         e.stopPropagation() // To prevent propagating to higher handlers which, for instance prevent defaults for backspace
     }
     const onKeyUp = onKeyPress
-    const onInput = () => {
-        value.set(editableElement.get()!.innerHTML || "")
+    const onInput = (e: JSX.InputEvent<HTMLSpanElement>) => {
+        value.set(e.currentTarget.innerHTML)
     }
     const onPaste = (e: JSX.ClipboardEvent<HTMLSpanElement>) => {
         e.preventDefault()
         // Paste as plain text, remove formatting.
         var htmlText = e.clipboardData.getData("text/html") || e.clipboardData.getData("text/plain")
         const sanitized = isURL(htmlText)
-            ? createLinkHTML(htmlText, window.getSelection()!.toString() || undefined)
+            ? createLinkHTML(htmlText, window.getSelection()?.toString() || undefined)
             : sanitizeHTML(htmlText)
         document.execCommand("insertHTML", false, sanitized)
     }

@@ -5,6 +5,9 @@ import { Item, ItemUpdate } from "../../../common/src/domain"
 import { Rect } from "../../../common/src/geometry"
 import { ITEM_MARGIN } from "./item-organizer"
 
+// binpackingjs is untyped; these are the fields we read from the boxes it packs
+type PackedBox = { x: number; y: number; width: number; height: number; data: { id: string } }
+
 type PackItemsResult =
     | {
           ok: true
@@ -79,14 +82,15 @@ export function packItems(targetRect: Rect, items: Item[], binarySearch = PACK_B
         }
     }
 
-    const packedBoxes = p.pack(itemsToPack)
+    const packedBoxes: PackedBox[] = p.pack(itemsToPack)
 
     let newItems: Item[] | null = null
     // The maxrects algorithm was designed for packing sprites into 'n' bind,
     // we only want there to be one bin that contains all of our items
     if (items.length === packedBoxes.length) {
         newItems = items.map((it) => {
-            const rect = packedBoxes.find((p: any) => p.data.id === it.id)!
+            const rect = packedBoxes.find((p) => p.data.id === it.id)
+            if (!rect) throw Error("Missing packed box for item " + it.id)
             return {
                 ...it,
                 width: rect.width - ITEM_MARGIN,

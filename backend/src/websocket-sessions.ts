@@ -163,7 +163,7 @@ export async function addSessionToBoard(
             // 2. capture all board events that haven't yet been flushed to the DB
             const inMemoryEvents = (boardState.currentlyStoring?.events ?? [])
                 .concat(boardState.recentEvents)
-                .filter((e) => e.serial! > initAtSerial)
+                .filter((e) => typeof e.serial === "number" && e.serial > initAtSerial)
 
             // 3. Fetch events from DB as chunks
             // IMPORTANT NOTE: this is the only await here and must remain so, as the logic here depends on everything else being synchronous.

@@ -42,10 +42,12 @@ export function areaTilingMenu({ board, focusedItems, dispatch }: SubmenuProps) 
 
     function packArbitraryItems(items: Item[]) {
         const b = board.get()
-        if (items.length === 1 && isContainer(items[0])) {
-            packItemsInsideContainer(items[0], b)
-        } else {
-            packItemsInsideContainer(findItem(b)(items[0].containerId!) as Container, b)
+        const first = items[0]
+        if (items.length === 1 && isContainer(first)) {
+            packItemsInsideContainer(first, b)
+        } else if (first?.containerId) {
+            const parent = findItem(b)(first.containerId)
+            if (parent && isContainer(parent)) packItemsInsideContainer(parent, b)
         }
     }
     function packItemsInsideContainer(container: Container, b: Board) {

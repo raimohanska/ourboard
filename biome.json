@@ -41,9 +41,11 @@
                 "preset": "recommended",
                 "useParseIntRadix": "error"
             },
+            "style": {
+                "noNonNullAssertion": "error"
+            },
             "suspicious": {
-                "preset": "recommended",
-                "noExplicitAny": "off"
+                "preset": "recommended"
             },
             "nursery": {
                 "noFloatingPromises": "error"

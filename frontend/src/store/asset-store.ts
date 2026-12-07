@@ -16,11 +16,12 @@ export function assetStore(
     function assetExists(assetId: string): Promise<boolean> {
         return new Promise((resolve) => {
             if (
-                Object.values(board.get()!.items).find(
+                Object.values(board.get()?.items ?? {}).some(
                     (i) => (i.type === "image" || i.type === "video") && i.assetId === assetId && i.src,
                 )
             ) {
                 resolve(true)
+                return
             }
             const img = new Image()
             img.onload = () => resolve(true)
@@ -29,7 +30,7 @@ export function assetStore(
         })
     }
 
-    function uploadAsset(file: File): Promise<[AssetId, Promise<AssetURL>]> {
+    function uploadAsset(file: Blob): Promise<[AssetId, Promise<AssetURL>]> {
         return new Promise((resolve, reject) => {
             const reader = new FileReader()
             reader.readAsDataURL(file)

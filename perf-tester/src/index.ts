@@ -4,6 +4,7 @@ dotenv.config({ path: "../backend/.env" })
 import _ from "lodash"
 import * as L from "lonna"
 import WebSocket from "ws"
+import { assertNotNull } from "../../common/src/assertNotNull"
 import { NOTE_COLORS } from "../../common/src/colors"
 import {
     CrdtEnabled,
@@ -35,7 +36,7 @@ function createTester(nickname: string, boardId: string) {
     const WS_ROOT = `${DOMAIN ? "wss" : "ws"}://${DOMAIN ?? "localhost:1337"}`
     const WS_ADDRESS = `${WS_ROOT}/socket/board/${boardId}`
 
-    let connection = GenericServerConnection(L.constant(WS_ADDRESS), L.constant(false), (s) => new WebSocket(s) as any)
+    let connection = GenericServerConnection(L.constant(WS_ADDRESS), L.constant(false), (s) => new WebSocket(s))
     let sessionId = ""
     connection.bufferedServerEvents.forEach((event) => {
         if (event.action === "board.join.ack") {
@@ -49,7 +50,7 @@ function createTester(nickname: string, boardId: string) {
     class MyWebSocket extends WebSocket {
         constructor(url: string | URL, protocols?: string | string[] | undefined) {
             console.log("Creating websocket", url, protocols)
-            super(url as any, protocols, { headers: { Cookie: `sessionId=${sessionId}` } })
+            super(url, protocols, { headers: { Cookie: `sessionId=${sessionId}` } })
         }
     }
 
@@ -65,7 +66,8 @@ function createTester(nickname: string, boardId: string) {
             loginSupported: false,
         }),
         () => WS_ROOT,
-        MyWebSocket as any,
+        // @ts-expect-error y-websocket accepts ws at runtime, but its DOM type requires dispatchEvent.
+        MyWebSocket,
     )
     crdtStore.getBoardCrdt(boardId)
 
@@ -109,11 +111,15 @@ function createTester(nickname: string, boardId: string) {
                 }
                 // TODO: add crdt edits
                 if (Math.random() < editsPerInterval && notes.length > 0) {
-                    const target = _.sample(notes)!
+                    const target = _.sample(notes)
                     if (!target) {
                         throw Error("Target item not found")
                     }
-                    const updated = { ...target, text: "EDIT " + counter, color: _.sample(NOTE_COLORS)!.color }
+                    const updated = {
+                        ...target,
+                        text: "EDIT " + counter,
+                        color: assertNotNull(_.sample(NOTE_COLORS)).color,
+                    }
                     connection.send({
                         ackId: "perf",
                         events: [

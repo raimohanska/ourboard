@@ -23,7 +23,8 @@ async function getInitialBoardState(boardId: Id) {
 async function getStoredState(localStorageKey: string): Promise<LocalStorageBoard | undefined> {
     try {
         const stringState = await localForage.getItem<string>(localStorageKey)
-        const state = JSON.parse(stringState!) as LocalStorageBoard
+        if (stringState === null) return undefined
+        const state = JSON.parse(stringState) as LocalStorageBoard
         if (!state || !state.serverShadow) {
             return undefined
         }

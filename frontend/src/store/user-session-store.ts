@@ -88,11 +88,15 @@ export function UserSessionStore(connection: ServerConnection, localStorage: Sto
 
     function sendLoginAndNickname(state: UserSessionState) {
         if (state.status === "logging-in-server" || state.status === "logged-in") {
-            //console.log("Send nick & login")
+            const jwt = getUserJWT()
+            if (!jwt) {
+                signIn()
+                return state
+            }
             connection.send({ action: "nickname.set", nickname: state.name })
             connection.send({
                 action: "auth.login.jwt",
-                jwt: getUserJWT()!,
+                jwt,
             })
         } else if (state.nickname) {
             //console.log("Send nick")

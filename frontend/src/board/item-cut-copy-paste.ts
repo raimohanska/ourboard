@@ -1,6 +1,7 @@
 import _ from "lodash"
 import * as L from "lonna"
 import * as uuid from "uuid"
+import { assertNotNull } from "../../../common/src/assertNotNull"
 import { DEFAULT_NOTE_COLOR } from "../../../common/src/colors"
 import { connectionRect, resolveEndpoint } from "../../../common/src/connection-utils"
 import {
@@ -150,9 +151,11 @@ export function cutCopyPasteHandler(
     focus: L.Atom<BoardFocus>,
     coordinateHelper: BoardCoordinateHelper,
     dispatch: Dispatch,
-    uploadImageFile: (file: File) => Promise<void>,
+    uploadImageFile: (file: Blob) => Promise<void>,
 ) {
     const clipboardEventHandler = (e: ClipboardEvent) => {
+        const data = e.clipboardData
+        if (!data) return
         const currentFocus = focus.get()
         const currentBoard = board.get()
         switch (e.type) {
@@ -163,13 +166,13 @@ export function cutCopyPasteHandler(
                     findSelectedItemsAndConnections(currentFocus, currentBoard),
                     crdtStore,
                 )
+                data.setData("application/rboard", JSON.stringify(clipboard))
                 dispatch({
                     action: "item.delete",
                     boardId: currentBoard.id,
                     itemIds: clipboard.items.map((i) => i.id),
                     connectionIds: [...getSelectedConnectionIds(currentFocus)],
                 })
-                e.clipboardData!.setData("application/rboard", JSON.stringify(clipboard))
                 e.preventDefault()
                 break
             }
@@ -181,22 +184,20 @@ export function cutCopyPasteHandler(
                     findSelectedItemsAndConnections(currentFocus, currentBoard),
                     crdtStore,
                 )
-                e.clipboardData!.setData("application/rboard", JSON.stringify(clipboard))
+                data.setData("application/rboard", JSON.stringify(clipboard))
                 e.preventDefault()
                 break
             }
             case "paste": {
-                if (e.clipboardData) {
-                    const imageFile = [...e.clipboardData.files].find((file) => file.type.startsWith("image/"))
-                    if (imageFile) {
-                        void uploadImageFile(imageFile)
-                        return
-                    }
+                const imageFile = [...data.files].find((file) => file.type.startsWith("image/"))
+                if (imageFile) {
+                    void uploadImageFile(imageFile)
+                    return
                 }
                 if (currentFocus.status === "editing") return
-                const rboardData = e.clipboardData?.getData("application/rboard")
+                const rboardData = data.getData("application/rboard")
                 if (!rboardData) {
-                    const html = e.clipboardData?.getData("text/html") || e.clipboardData?.getData("text/plain")
+                    const html = data.getData("text/html") || data.getData("text/plain")
                     if (html) {
                         const sanitized = sanitizeHTML(html)
                         const currentCenter = coordinateHelper.currentBoardCoordinates.get()
@@ -207,10 +208,10 @@ export function cutCopyPasteHandler(
                             toCreate = [newNote(sanitized, DEFAULT_NOTE_COLOR, currentCenter.x, currentCenter.y)]
                         }
                         dispatch({ action: "item.add", boardId: currentBoard.id, items: toCreate, connections: [] })
-                    } else if (e.clipboardData) {
+                    } else {
                         console.log(
                             "Unsupported data from clipboard.",
-                            Object.fromEntries(e.clipboardData.types.map((t) => [t, e.clipboardData?.getData(t)])),
+                            Object.fromEntries(data.types.map((t) => [t, data.getData(t)])),
                         )
                     }
                 } else {
@@ -226,10 +227,12 @@ export function cutCopyPasteHandler(
                         console.log("Empty clipboard")
                         return
                     }
-                    const xDiffMin = -_.min(theItems.map((i) => i.x))! + requiredMargin
-                    const yDiffMin = -_.min(theItems.map((i) => i.y))! + requiredMargin
-                    const xDiffMax = board.get().width - _.max(theItems.map((i) => i.x + i.width))! - requiredMargin
-                    const yDiffMax = board.get().height - _.max(theItems.map((i) => i.y + i.height))! - requiredMargin
+                    const xDiffMin = -assertNotNull(_.min(theItems.map((i) => i.x))) + requiredMargin
+                    const yDiffMin = -assertNotNull(_.min(theItems.map((i) => i.y))) + requiredMargin
+                    const xDiffMax =
+                        board.get().width - assertNotNull(_.max(theItems.map((i) => i.x + i.width))) - requiredMargin
+                    const yDiffMax =
+                        board.get().height - assertNotNull(_.max(theItems.map((i) => i.y + i.height))) - requiredMargin
                     const xCenterOld = _.sum(theItems.map((i) => i.x + i.width / 2)) / theItems.length
                     const yCenterOld = _.sum(theItems.map((i) => i.y + i.height / 2)) / theItems.length
                     const currentCenter = coordinateHelper.currentBoardCoordinates.get()

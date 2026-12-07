@@ -139,7 +139,7 @@ export async function createBoard(board: Board): Promise<void> {
         if (!isBoardEmpty(board)) {
             console.log(`Creating non-empty board ${board.id} -> bootstrapping history`)
             const event = mkBootStrapEvent(board.id, board)
-            await storeEventHistoryBundle(board.id, [event], event.serial!, null, client)
+            await storeEventHistoryBundle(board.id, [event], event.serial, null, client)
         }
     })
 }
@@ -196,7 +196,12 @@ type StreamingBoardEventCallback = (chunk: BoardHistoryEntry[]) => void
 
 // Due to memory concerns we fetch board histories from DB as chunks,
 // which are currently implemented as sort of a poor-man's observable
-function streamingBoardEventsQuery(text: string, values: any[], client: PoolClient, cb: StreamingBoardEventCallback) {
+function streamingBoardEventsQuery(
+    text: string,
+    values: unknown[],
+    client: PoolClient,
+    cb: StreamingBoardEventCallback,
+) {
     return new Promise((resolve, reject) => {
         const query = new QueryStream(text, values)
         const stream = client.query(query)
@@ -257,7 +262,7 @@ export async function getBoardHistory(id: Id, afterSerial: Serial, cb: Streaming
                 }
                 lastSerial = chunk[chunk.length - 1].serial ?? -1
 
-                const validEventsAfter = chunk.filter((r) => r.serial! > afterSerial)
+                const validEventsAfter = chunk.filter((r) => typeof r.serial === "number" && r.serial > afterSerial)
                 if (validEventsAfter.length === 0) {
                     // Got chunk where no events have serial greater than the snapshot point -- discard it
                     return
@@ -302,10 +307,11 @@ export async function getBoardHistory(id: Id, afterSerial: Serial, cb: Streaming
 export function verifyContinuity(boardId: Id, init: Serial, ...histories: BoardHistoryEntry[][]) {
     for (let history of histories) {
         if (history.length > 0) {
-            if (!verifyTwoPoints(boardId, init, history[0].serial!)) {
+            const lastSerial = history[history.length - 1].serial
+            if (!verifyTwoPoints(boardId, init, history[0].serial) || typeof lastSerial !== "number") {
                 return false
             }
-            init = history[history.length - 1].serial!
+            init = lastSerial
         }
     }
     return true
@@ -313,15 +319,15 @@ export function verifyContinuity(boardId: Id, init: Serial, ...histories: BoardH
 
 export function verifyEventArrayContinuity(boardId: Id, init: Serial, events: BoardHistoryEntry[]) {
     for (let event of events) {
-        if (!verifyTwoPoints(boardId, init, event.serial!)) {
+        if (typeof event.serial !== "number" || !verifyTwoPoints(boardId, init, event.serial)) {
             return false
         }
-        init = event.serial!
+        init = event.serial
     }
     return true
 }
 
-function verifyTwoPoints(boardId: Id, a: Serial, b: Serial) {
+function verifyTwoPoints(boardId: Id, a: Serial, b: Serial | undefined) {
     if (b !== a + 1) {
         console.error(`History discontinuity: ${a} -> ${b} for board ${boardId}`)
         return false

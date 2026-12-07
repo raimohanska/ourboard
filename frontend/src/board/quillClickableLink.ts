@@ -2,7 +2,7 @@ import Quill from "quill"
 var Link = Quill.import("formats/link")
 
 export default class ClickableLink extends Link {
-    static create(href: any) {
+    static create(href: string) {
         let node = super.create(href) as HTMLAnchorElement
         node.title = href
         node.addEventListener("click", (e) => {

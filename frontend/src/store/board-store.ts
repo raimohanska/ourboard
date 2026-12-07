@@ -126,10 +126,10 @@ export function BoardStore(
             },
             pop(state: BoardState, otherStack: CommandStack): BoardState {
                 const undoOperation = _.last(stack.get())
-                if (!undoOperation) return state
+                if (!undoOperation || !state.board) return state
                 stack.modify((s) => s.slice(0, s.length - 1))
                 const operationAsHistoryEntry = tagWithUserFromState(undoOperation)
-                const [board, reverse] = boardReducer(state.board!, operationAsHistoryEntry)
+                const [board, reverse] = boardReducer(state.board, operationAsHistoryEntry)
                 if (reverse) otherStack.add(reverse())
                 return flushIfPossible({
                     ...state,
@@ -152,7 +152,8 @@ export function BoardStore(
                 const folded = foldActions(event, latest)
                 if (folded) {
                     // Replace top of stack with folded
-                    return [...b.slice(0, b.length - 1), folded] as any // TODO: can we get better types?
+                    // Folding two persistable events yields a persistable event
+                    return [...b.slice(0, b.length - 1), folded as PersistableBoardItemEvent]
                 }
             }
 
@@ -183,7 +184,7 @@ export function BoardStore(
                         // No serial == is local event.
                         if (!canWrite(state.accessLevel)) return state
                         redoStack.clear()
-                        const [board, reverse] = boardReducer(state.board!, event)
+                        const [board, reverse] = boardReducer(assertNotNull(state.board), event)
                         if (reverse) undoStack.add(reverse())
                         return flushIfPossible({ ...state, board, queue: addOrReplaceEvent(event, state.queue) })
                     } else {
@@ -194,7 +195,9 @@ export function BoardStore(
                             // The server will re-send any missed events after sync, after which we can start processing normally.
                             return state
                         }
-                        const [newServerShadow] = boardReducer(state.serverShadow!, event, { strictOnSerials: true })
+                        const [newServerShadow] = boardReducer(assertNotNull(state.serverShadow), event, {
+                            strictOnSerials: true,
+                        })
                         // Rebase local events on top of new server shadow. If this fails, there's a catch below.
                         const localEvents = [...state.sent, ...state.queue]
                         const board = localEvents
@@ -221,7 +224,7 @@ export function BoardStore(
                 return { ...state, locks: event.locks }
             } else if (event.action === "ack") {
                 const newSerial = state.board ? event.serials[state.board.id] : undefined
-                if (!newSerial) {
+                if (!state.board || !newSerial) {
                     //console.log("Got ack")
                     return flushIfPossible({ ...state, sent: [] })
                 } else {
@@ -229,14 +232,14 @@ export function BoardStore(
                     const newServerEvents = state.sent.filter(isBoardHistoryEntry)
                     const newServerShadow =
                         state.queue.length > 0
-                            ? newServerEvents.reduce((b, e) => boardReducer(b, e)[0], state.serverShadow!)
-                            : state.board! // No queued events -> no need to calculate
+                            ? newServerEvents.reduce((b, e) => boardReducer(b, e)[0], assertNotNull(state.serverShadow))
+                            : state.board // No queued events -> no need to calculate
 
                     //console.log(`Got ack. Joined ${state.sent.length} local events to server history and shadow (${state.serverShadow?.serial}->${newSerial}), shortcutted=${newServerShadow===state.board}`)
 
                     return flushIfPossible({
                         ...state,
-                        board: { ...state.board!, serial: newSerial },
+                        board: { ...state.board, serial: newSerial },
                         serverShadow: { ...newServerShadow, serial: newSerial },
                         sent: [],
                     })

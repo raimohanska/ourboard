@@ -148,13 +148,15 @@ export function autoFontSize(
     )
 }
 
+let textDimensionsCanvas: HTMLCanvasElement | undefined
+
 export function getTextDimensions(text: string, font: string): Dimensions {
     // if given, use cached canvas for better performance
     // else, create new canvas
-    var gtw: any = getTextDimensions
-    if (!gtw.canvas) gtw.canvas = document.createElement("canvas")
-    var canvas: HTMLCanvasElement = gtw.canvas
-    var context = canvas.getContext("2d")!
+    if (!textDimensionsCanvas) textDimensionsCanvas = document.createElement("canvas")
+    var canvas: HTMLCanvasElement = textDimensionsCanvas
+    const context = canvas.getContext("2d")
+    if (!context) throw Error("Cannot measure text without a 2D canvas context")
     context.font = font
     var metrics = context.measureText(text)
     const height = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent

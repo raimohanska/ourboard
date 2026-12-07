@@ -91,8 +91,7 @@ export function CollaborativeTextView({
                     q.setSelection(0, 1000000)
                 }
             } else {
-                // Clear text selecting when not editing
-                q.setSelection(null as any)
+                q.blur()
             }
         }
     })
