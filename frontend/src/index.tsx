@@ -2,8 +2,9 @@ import * as H from "harmaja"
 import { h } from "harmaja"
 import _ from "lodash"
 import * as L from "lonna"
-import { EventFromServer, RecentBoardAttributes, ServerConfig } from "../../common/src/domain"
+import { Board, EventFromServer, ServerConfig } from "../../common/src/domain"
 import "./app.scss"
+import { isNotNull } from "../../common/src/isNotNull"
 import { BoardNavigation } from "./board-navigation"
 import { BoardView } from "./board/BoardView"
 import { IS_TOUCHSCREEN } from "./board/touchScreen"
@@ -26,7 +27,7 @@ const App = () => {
     const assets = assetStore(connection, L.view(boardStore.state, "board"), boardStore.events)
     const title = L.view(boardStore.state, (s) => (s.board && s.board.name ? `${s.board.name} - OurBoard` : "OurBoard"))
     title.forEach((t) => {
-        document.querySelector("title")!.textContent = t
+        document.title = t
     })
     const serverConfig = connection.bufferedServerEvents
         .pipe(L.scan<EventFromServer, ServerConfig | null>(null, (c, e) => (e.action === "server.config" ? e : c)))
@@ -35,8 +36,9 @@ const App = () => {
     boardStore.state
         .pipe(
             L.changes,
-            L.filter((s: BoardState) => s.status === "online" && !!s.board),
-            L.map((s: BoardState) => ({ id: s.board!.id, name: s.board!.name }) as RecentBoardAttributes),
+            L.map((s: BoardState) => (s.status === "online" ? s.board : undefined)),
+            L.filter(isNotNull),
+            L.map((b: Board) => ({ id: b.id, name: b.name })),
             L.skipDuplicates(_.isEqual),
         )
         .forEach(recentBoards.storeRecentBoard)
@@ -82,4 +84,6 @@ const App = () => {
     )
 }
 
-H.mount(<App />, document.getElementById("root")!)
+const root = document.getElementById("root")
+if (!root) throw Error("Missing #root element")
+H.mount(<App />, root)

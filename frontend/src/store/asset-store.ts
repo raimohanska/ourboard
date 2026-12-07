@@ -16,11 +16,12 @@ export function assetStore(
     function assetExists(assetId: string): Promise<boolean> {
         return new Promise((resolve) => {
             if (
-                Object.values(board.get()!.items).find(
+                Object.values(board.get()?.items ?? {}).some(
                     (i) => (i.type === "image" || i.type === "video") && i.assetId === assetId && i.src,
                 )
             ) {
                 resolve(true)
+                return
             }
             const img = new Image()
             img.onload = () => resolve(true)

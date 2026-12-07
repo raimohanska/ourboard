@@ -66,7 +66,7 @@ export function placeItem(
             return { item: { ...item, ...place }, rowY, colX }
         } else {
             //console.log("Overlaps", overlapping)
-            let nextX = _.max(overlapping.map((r) => r.x + r.width))!
+            const nextX = overlapping.reduce((x, r) => Math.max(x, r.x + r.width), colX)
             if (nextX + item.width <= rect.x + rect.width) {
                 // try same row
                 colX = nextX
@@ -74,8 +74,7 @@ export function placeItem(
                 colX = rect.x
                 const rowArea = { x: rect.x, y: rowY, width: rect.width, height: place.height }
                 const rowItemsWithMargin = toAvoidWithMargin.filter((i) => G.overlaps(i, rowArea))
-                const maxY = _.max(rowItemsWithMargin.map((i) => i.y + i.height))!
-                rowY = maxY
+                rowY = rowItemsWithMargin.reduce((y, r) => Math.max(y, r.y + r.height), rowY)
             }
         }
     }

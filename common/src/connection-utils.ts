@@ -1,4 +1,5 @@
 import * as _ from "lodash"
+import { assertNotNull } from "./assertNotNull"
 import { maybeChangeContainerForConnection } from "../../frontend/src/board/item-setcontainer"
 import {
     AttachmentLocation,
@@ -36,7 +37,7 @@ export function findNearestAttachmentLocationForConnectionNode(
     if (!isItem(i)) return { side: "none", point: i }
     const options: ItemAttachmentLocation[] = findItemAttachmentLocations(i)
     const from = centerPoint(reference)
-    return withStraightestAngle(options, from)!
+    return assertNotNull(withStraightestAngle(options, from))
 }
 
 function angleDiff(option: ItemAttachmentLocation, from: Point) {
@@ -172,18 +173,14 @@ export const connectionRect =
         const start = resolveEndpoint(c.from, b)
         const end = resolveEndpoint(c.to, b)
         const allPoints = [start, ...c.controlPoints, end]
-        const minX = _.min(allPoints.map((p) => p.x))!
-        const maxX = _.max(allPoints.map((p) => p.x))!
-        const minY = _.min(allPoints.map((p) => p.y))!
-        const maxY = _.max(allPoints.map((p) => p.y))!
-        const x = minX
-        if (x === undefined || Number.isNaN(x)) {
-            throw Error("Assertion fail")
+        const minX = _.min(allPoints.map((p) => p.x))
+        const maxX = _.max(allPoints.map((p) => p.x))
+        const minY = _.min(allPoints.map((p) => p.y))
+        const maxY = _.max(allPoints.map((p) => p.y))
+        if (minX === undefined || maxX === undefined || minY === undefined || maxY === undefined) {
+            throw Error("Missing connection coordinates")
         }
-        const y = minY
-        const width = maxX - minX
-        const height = maxY - minY
-        return { x, y, width, height }
+        return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
     }
 
 export function isFullyContainedConnection(connection: Connection, item: Item, context: Record<string, Item> | Board) {

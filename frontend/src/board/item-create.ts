@@ -20,7 +20,7 @@ export function itemCreateHandler(
     })
 
     function shouldCreateOnDblClick(event: JSX.UIEvent) {
-        if (event.target === boardElement.get()! || boardElement.get()!.contains(event.target as Node)) {
+        if (event.target instanceof Node && boardElement.get()?.contains(event.target)) {
             const f = focus.get()
             const selectedElement = getSelectedItem(board.get())(focus.get())
             if (f.status === "none" || (selectedElement && selectedElement.type === "container")) {

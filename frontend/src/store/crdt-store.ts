@@ -125,13 +125,10 @@ export function CRDTStore(
             throw Error(`Requested CRDT for board ${boardId} but current board is ${currentBoardId.get()}`)
         }
 
-        boardCrdt.modify((prev) => {
-            if (prev) {
-                return prev
-            }
-            return BoardCRDT(boardId, online, localBoardItemEvents, getSocketRoot, WebSocketPolyfill)
-        })
-        return boardCrdt.get()!
+        const crdt =
+            boardCrdt.get() ?? BoardCRDT(boardId, online, localBoardItemEvents, getSocketRoot, WebSocketPolyfill)
+        boardCrdt.set(crdt)
+        return crdt
     }
 
     function augmentItems(boardId: Id, items: Item[]): Item[] {

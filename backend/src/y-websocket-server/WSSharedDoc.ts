@@ -82,8 +82,8 @@ export class WSSharedDoc extends Y.Doc {
     }
 
     closeConn(conn: WebSocket) {
-        if (this.conns.has(conn)) {
-            const controlledIds = this.conns.get(conn)!
+        const controlledIds = this.conns.get(conn)
+        if (controlledIds) {
             this.conns.delete(conn)
             awarenessProtocol.removeAwarenessStates(this.awareness, Array.from(controlledIds), null)
             if (this.conns.size === 0 && this.docs.persistence !== null) {

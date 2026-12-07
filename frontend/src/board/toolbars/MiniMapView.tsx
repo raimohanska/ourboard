@@ -53,7 +53,8 @@ export const MiniMapView = ({
     }
     const contentElement = L.atom<HTMLDivElement | null>(null)
     function onClick(e: JSX.MouseEvent | Touch) {
-        const elementArea = contentElement.get()!.getBoundingClientRect()
+        const elementArea = contentElement.get()?.getBoundingClientRect()
+        if (!elementArea) return
         const ar = minimapAspectRatio.get()
         const x = (e.clientX - elementArea.x) / ar
         const y = (e.clientY - elementArea.y) / ar

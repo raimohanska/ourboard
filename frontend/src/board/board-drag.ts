@@ -87,8 +87,9 @@ export function boardDragHandler({
                     current.set(coords)
                     const da = dragAction.get()
                     if (da.action === "select") {
-                        const bounds = rect.get()!
-                        const startPoint = start.get()!
+                        const bounds = rect.get()
+                        const startPoint = start.get()
+                        if (!bounds || !startPoint) return
                         const b = board.get()
 
                         const itemIds = new Set([
@@ -125,21 +126,13 @@ export function boardDragHandler({
             ),
         )
 
-        el.addEventListener("drop", end)
-
-        el.addEventListener("dragend", reset)
-
-        function reset() {
+        const reset = () => {
             const da = dragAction.get()
             if (da.action === "pan") {
-                boardElem.get()!.style.transform = "translate(0, 0)"
-                if (!start.get() || !current.get()) return
-                const s = document.querySelector(".scroll-container")!
-                const { x: startX, y: startY } = start.get()!
-                const { x, y } = current.get()!
-                const xDiff = coordinateHelper.emToPagePx(startX - x)
-                const yDiff = coordinateHelper.emToPagePx(startY - y)
-                s.scrollBy(xDiff, yDiff)
+                el.style.transform = "translate(0, 0)"
+                const from = start.get()
+                const to = current.get()
+                if (from && to) coordinateHelper.scrollByBoardCoordinates({ x: from.x - to.x, y: from.y - to.y })
             } else if (da.action === "connect" || da.action === "line") {
                 toolController.useDefaultTool()
                 connector.endDrag()
@@ -155,6 +148,9 @@ export function boardDragHandler({
             }
         }
 
+        el.addEventListener("drop", end)
+        el.addEventListener("dragend", reset)
+
         let touchStart: Touch | null = null
         function preventDefaultTouch(e: TouchEvent) {
             if (e.target === boardElem.get()) {
@@ -167,8 +163,7 @@ export function boardDragHandler({
                 if (touchStart) {
                     const xDiff = touchStart.pageX - touch.pageX
                     const yDiff = touchStart.pageY - touch.pageY
-                    const s = document.querySelector(".scroll-container")!
-                    s.scrollBy(xDiff, yDiff)
+                    coordinateHelper.scrollByPixels({ x: xDiff, y: yDiff })
                 }
                 touchStart = touch
             })

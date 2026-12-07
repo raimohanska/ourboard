@@ -76,7 +76,7 @@ export const startExpressServer = (httpPort?: number, httpsPort?: number): (() =
 
         protocol
             .request(src, (upstreamResponse) => {
-                res.writeHead(upstreamResponse.statusCode!, upstreamResponse.headers)
+                res.writeHead(upstreamResponse.statusCode ?? 502, upstreamResponse.headers)
                 upstreamResponse
                     .pipe(res, {
                         end: true,

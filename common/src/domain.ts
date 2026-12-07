@@ -628,7 +628,7 @@ export const isContainedBy =
     (boardOrItems: Board | Record<string, Item>, parentCandidate: Item) =>
     (i: Item): boolean => {
         if (!i.containerId) return false
-        if (i.containerId === parentCandidate!.id) return true
+        if (i.containerId === parentCandidate.id) return true
         const itemsOnBoard = getItems(boardOrItems)
         const parent = findItem(itemsOnBoard)(i.containerId)
         if (i.containerId === i.id) throw Error("Self-contained")

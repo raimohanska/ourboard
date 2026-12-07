@@ -343,7 +343,7 @@ async function initBoardStore({
                 action: "board.init.diff",
                 first: true,
                 last: true,
-                recentEvents: serverSideHistory!.filter((e) => e.serial! > initAtSerial),
+                recentEvents: serverSideHistory.filter((e) => isNotNull(e.serial) && e.serial > initAtSerial),
                 boardAttributes: getBoardAttributes(serverSideBoard),
                 initAtSerial,
                 accessLevel: "read-write",

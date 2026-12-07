@@ -26,9 +26,7 @@ export function AutoExpiringMap<V>(ttlSeconds: number) {
     })
 
     const setExpiryTimer = (key: string | number) => {
-        if (timers.has(key)) {
-            clearTimeout(timers.get(key)!)
-        }
+        clearTimeout(timers.get(key))
 
         timers.set(
             key,

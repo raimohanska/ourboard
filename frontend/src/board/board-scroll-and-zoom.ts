@@ -94,6 +94,8 @@ export function boardScrollAndZoomHandler(
     )
 
     const viewRect = L.atom(viewRectProp, (newRect) => {
+        const el = scrollElement.get()
+        if (!el) return
         const currentRect = viewRectProp.get()
         const factor = newRect.width / currentRect.width
         zoom.modify((z) => ({ ...z, quickZoom: z.quickZoom / factor }))
@@ -101,8 +103,8 @@ export function boardScrollAndZoomHandler(
         const newX = coordinateHelper.emToBoardPx(newRect.x) / factor
         const newY = coordinateHelper.emToBoardPx(newRect.y) / factor
 
-        scrollElement.get()!.scrollLeft = newX
-        scrollElement.get()!.scrollTop = newY
+        el.scrollLeft = newX
+        el.scrollTop = newY
     })
 
     function wheelZoomHandler(event: WheelEvent) {

@@ -33,7 +33,7 @@ export const boardCSVGet = route
                 } as Row
             })
             if (rows.length === 0) return csv(board, [])
-            const maxDepth = _.max(rows.map((r) => r.parents.length))!
+            const maxDepth = rows.reduce((depth, r) => Math.max(depth, r.parents.length), 0)
             const csvData = rows.map((r) => {
                 return [
                     ...r.parents.map((c) => c.text),

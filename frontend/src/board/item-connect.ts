@@ -194,7 +194,8 @@ export function existingConnectionHandler(
         }
         prevCoords = coords
         const b = board.get()
-        const connection = b.connections.find((c) => c.id === connectionId)!
+        const connection = b.connections.find((c) => c.id === connectionId)
+        if (!connection) return
         const options = getFindTargetOptions(connection.action, preventAttach)
         if (type === "to") {
             const target = findTarget(b, connection.from, coords, connection, options)

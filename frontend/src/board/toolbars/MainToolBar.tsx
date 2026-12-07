@@ -45,7 +45,8 @@ export const MainToolBar = ({
     let cursorPosAtStart: G.Coordinates | null = null
     let elementStartPos: G.Rect | null = null
     const onDrag = (e: JSX.DragEvent) => {
-        if (!cursorPosAtStart) return
+        const container = containerElement.get()
+        if (!cursorPosAtStart || !elementStartPos || !container) return
         e.preventDefault()
         const cursorCurrentPos = coordinateHelper.currentPageCoordinates.get()
 
@@ -53,14 +54,14 @@ export const MainToolBar = ({
 
         const minY = 70
         const minX = 16
-        const boardRect = containerElement.get()!.getBoundingClientRect()
+        const boardRect = container.getBoundingClientRect()
         const boardViewCenter = boardRect.x + boardRect.width / 2
-        const toolbarCenter = elementStartPos!.x + diff.x + elementStartPos!.width / 2
+        const toolbarCenter = elementStartPos.x + diff.x + elementStartPos.width / 2
         const centerDiff = Math.abs(toolbarCenter - boardViewCenter)
 
         const newPos = {
-            x: Math.max(elementStartPos!.x + diff.x, minX),
-            y: Math.max(elementStartPos!.y + diff.y, minY),
+            x: Math.max(elementStartPos.x + diff.x, minX),
+            y: Math.max(elementStartPos.y + diff.y, minY),
         }
 
         if (newPos.y === minY && centerDiff < 40) {
@@ -76,10 +77,11 @@ export const MainToolBar = ({
         coordinateHelper.currentPageCoordinates.set({ x: e.clientX, y: e.clientY })
     }
     const onDragStart = (e: JSX.DragEvent) => {
-        if (e.target !== toolbarEl.get()) return // drag started on a palette item
+        const toolbar = toolbarEl.get()
+        if (!toolbar || e.target !== toolbar) return // drag started on a palette item
         cursorPosAtStart = { x: e.clientX, y: e.clientY }
         e.dataTransfer?.setDragImage(DND_GHOST_HIDING_IMAGE, 0, 0)
-        elementStartPos = toolbarEl.get()!.getBoundingClientRect()
+        elementStartPos = toolbar.getBoundingClientRect()
     }
     const onDragEnd = () => {
         cursorPosAtStart = null

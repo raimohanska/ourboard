@@ -4,6 +4,7 @@ dotenv.config({ path: "../backend/.env" })
 import _ from "lodash"
 import * as L from "lonna"
 import WebSocket from "ws"
+import { assertNotNull } from "../../common/src/assertNotNull"
 import { NOTE_COLORS } from "../../common/src/colors"
 import {
     CrdtEnabled,
@@ -110,11 +111,15 @@ function createTester(nickname: string, boardId: string) {
                 }
                 // TODO: add crdt edits
                 if (Math.random() < editsPerInterval && notes.length > 0) {
-                    const target = _.sample(notes)!
+                    const target = _.sample(notes)
                     if (!target) {
                         throw Error("Target item not found")
                     }
-                    const updated = { ...target, text: "EDIT " + counter, color: _.sample(NOTE_COLORS)!.color }
+                    const updated = {
+                        ...target,
+                        text: "EDIT " + counter,
+                        color: assertNotNull(_.sample(NOTE_COLORS)).color,
+                    }
                     connection.send({
                         ackId: "perf",
                         events: [

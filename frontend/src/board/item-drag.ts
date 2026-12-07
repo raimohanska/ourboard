@@ -92,13 +92,13 @@ export function onBoardItemDrag(
     const drag = (e: Drag) => {
         e.stopPropagation()
         const f = focus.get()
-        if (f.status !== "dragging") {
+        if (f.status !== "dragging" || !dragStart) {
             e.preventDefault()
             return
         }
         const newPos = coordinateHelper.boardCoordDiffFromThisPageCoordinate({
-            x: dragStart!.pageX,
-            y: dragStart!.pageY,
+            x: dragStart.pageX,
+            y: dragStart.pageY,
         })
         if (currentPos && currentPos.x === newPos.x && currentPos.y === newPos.y) {
             return
@@ -123,8 +123,8 @@ export function onBoardItemDrag(
             return { current, dragStartPosition }
         })
         const dragStartBoardPos = coordinateHelper.pageToBoardCoordinates({
-            x: dragStart!.pageX,
-            y: dragStart!.pageY,
+            x: dragStart.pageX,
+            y: dragStart.pageY,
         })
         doWhileDragging(b, dragStartBoardPos, items, connections, xDiff, yDiff)
     }

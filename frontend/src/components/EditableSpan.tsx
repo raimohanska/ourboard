@@ -29,7 +29,7 @@ export const EditableSpan = (props: EditableSpanProps) => {
     editingThis.pipe(L.changes).forEach((editing) => {
         if (editing) {
             setTimeout(() => {
-                nameElement.get()!.focus()
+                nameElement.get()?.focus()
             }, 1)
         } else {
             clearSelection()
@@ -39,7 +39,7 @@ export const EditableSpan = (props: EditableSpanProps) => {
     const endEditing = () => {
         editingThis.set(false)
     }
-    const onKeyPress = (e: JSX.KeyboardEvent) => {
+    const onKeyPress = (e: JSX.KeyboardEvent<HTMLSpanElement>) => {
         if (e.key === "Enter") {
             e.preventDefault()
             commit && commit()
@@ -48,7 +48,7 @@ export const EditableSpan = (props: EditableSpanProps) => {
             // esc
             cancel && cancel()
             editingThis.set(false)
-            nameElement.get()!.textContent = value.get()
+            e.currentTarget.textContent = value.get()
         }
         e.stopPropagation() // To prevent propagating to higher handlers which, for instance prevent defaults for backspace
     }
@@ -56,7 +56,7 @@ export const EditableSpan = (props: EditableSpanProps) => {
         e.stopPropagation() // To prevent propagating to higher handlers which, for instance prevent defaults for backspace
     }
     const onInput = (e: JSX.InputEvent<HTMLSpanElement>) => {
-        value.set(e.currentTarget!.textContent || "")
+        value.set(e.currentTarget.textContent || "")
     }
 
     const onPaste = (e: JSX.ClipboardEvent<HTMLSpanElement>) => {

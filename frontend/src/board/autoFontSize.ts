@@ -155,7 +155,8 @@ export function getTextDimensions(text: string, font: string): Dimensions {
     // else, create new canvas
     if (!textDimensionsCanvas) textDimensionsCanvas = document.createElement("canvas")
     var canvas: HTMLCanvasElement = textDimensionsCanvas
-    var context = canvas.getContext("2d")!
+    const context = canvas.getContext("2d")
+    if (!context) throw Error("Cannot measure text without a 2D canvas context")
     context.font = font
     var metrics = context.measureText(text)
     const height = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent

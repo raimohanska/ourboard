@@ -26,15 +26,16 @@ export function imageDropHandler(
                     return // was dragging an item
                 }
 
-                const url = e.dataTransfer?.getData("URL")
+                const data = e.dataTransfer
+                if (!data) return
+                const url = data.getData("URL")
                 if (url) {
                     // Try direct fetch first, and on CORS error fall back to letting the server request it
                     const res = await fetch(url).catch(() => assets.getExternalAssetAsBytes(url))
                     const blob = await res.blob()
                     await uploadImageFile(blob)
                 } else {
-                    let dt = e.dataTransfer
-                    let files = dt!.files
+                    const files = data.files
                     if (files.length === 0) {
                         return
                     }

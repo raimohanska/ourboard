@@ -41,6 +41,9 @@
                 "preset": "recommended",
                 "useParseIntRadix": "error"
             },
+            "style": {
+                "noNonNullAssertion": "error"
+            },
             "suspicious": {
                 "preset": "recommended"
             },

@@ -15,7 +15,7 @@ export function mkBootStrapEvent(boardId: Id, snapshot: Board, serial: Serial = 
         timestamp: new Date().toISOString(),
         user: { nickname: "admin", userType: "system" },
         serial,
-    } as BoardHistoryEntry
+    } satisfies BoardHistoryEntry
 }
 
 export function migrateBoard(origBoard: Board) {

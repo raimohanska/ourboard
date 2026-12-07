@@ -37,14 +37,14 @@ export function BoardViewHeader({
     const editingAtom = L.atom(false)
     const nameAtom = L.atom(
         L.view(board, (board) => board.name || ""),
-        (newName) => dispatch({ action: "board.rename", boardId: board.get()!.id, name: newName }),
+        (newName) => dispatch({ action: "board.rename", boardId: board.get().id, name: newName }),
     )
     const navigator = getNavigator<Routes>()
     function makeCopy() {
         const newBoard = {
             id: uuid.v4(),
             name: `${nameAtom.get()} copy`,
-            templateId: board.get()!.id,
+            templateId: board.get().id,
             accessPolicy: defaultAccessPolicy(sessionState.get(), false),
         }
         createBoardAndNavigate(newBoard, dispatch, navigator, eventsFromServer)

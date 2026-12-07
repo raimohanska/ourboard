@@ -56,7 +56,7 @@ export const yWebSocketServer = new YWebSocketServer({
 export function BoardYJSServer(ws: expressWs.Instance, path: string) {
     ws.app.ws(path, async (socket, req) => {
         const boardId = req.params.boardId
-        const sessionId = getSessionIdFromCookies(req, req.res!)
+        const sessionId = req.res ? getSessionIdFromCookies(req, req.res) : null
         const session = sessionId ? getSessionById(sessionId) : undefined
         if (
             !sessionId ||

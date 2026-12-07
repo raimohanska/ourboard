@@ -89,7 +89,8 @@ export function packItems(targetRect: Rect, items: Item[], binarySearch = PACK_B
     // we only want there to be one bin that contains all of our items
     if (items.length === packedBoxes.length) {
         newItems = items.map((it) => {
-            const rect = packedBoxes.find((p) => p.data.id === it.id)!
+            const rect = packedBoxes.find((p) => p.data.id === it.id)
+            if (!rect) throw Error("Missing packed box for item " + it.id)
             return {
                 ...it,
                 width: rect.width - ITEM_MARGIN,

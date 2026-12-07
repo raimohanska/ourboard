@@ -60,10 +60,10 @@ function linkify(htmlText: string) {
     helperElem.innerHTML = htmlText
     for (let e of helperElem.childNodes) {
         if (e instanceof Text) {
-            const urls = e.textContent!.split(" ").filter(isURL)
+            const urls = e.data.split(" ").filter(isURL)
             if (urls.length) {
                 const url = urls[0]
-                const [before, after] = e.textContent!.split(url).map((t) => new Text(t))
+                const [before, after] = e.data.split(url).map((t) => new Text(t))
                 const anchorNode = createAnchorElement(url)
                 e.replaceWith(before, anchorNode, after)
             }

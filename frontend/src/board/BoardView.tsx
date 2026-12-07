@@ -2,7 +2,6 @@ import * as H from "harmaja"
 import { componentScope, h, ListView } from "harmaja"
 import * as L from "lonna"
 import {
-    Board,
     findConnection,
     findItem,
     getConnection,
@@ -18,7 +17,8 @@ import { ModalContainer } from "../components/ModalContainer"
 import { onClickOutside } from "../components/onClickOutside"
 import { isEmbedded } from "../embedding"
 import { AssetStore } from "../store/asset-store"
-import { BoardState, BoardStore, Dispatch } from "../store/board-store"
+import { isNotNull } from "../../../common/src/isNotNull"
+import { BoardStore, Dispatch } from "../store/board-store"
 import { CursorsStore } from "../store/cursors-store"
 import { UserSessionState } from "../store/user-session-store"
 import { boardCoordinateHelper } from "./board-coordinates"
@@ -78,10 +78,7 @@ export const BoardView = ({
     dispatch: Dispatch
 }) => {
     const boardState = boardStore.state
-    const board = boardState.pipe(
-        L.map((s: BoardState) => s.board!),
-        L.filter((b: Board) => !!b, componentScope()),
-    )
+    const board = L.view(boardState, "board").pipe(L.filter(isNotNull, componentScope()))
     const accessLevel = L.view(boardState, "accessLevel")
     const locks = L.view(boardState, (s) => s.locks)
     const sessionId = L.view(sessionState, (s) => s.sessionId)
@@ -184,7 +181,7 @@ export const BoardView = ({
     L.fromEvent<JSX.KeyboardEvent>(window, "click")
         .pipe(L.applyScope(componentScope()))
         .forEach((event) => {
-            if (!boardElement.get()!.contains(event.target as Node)) {
+            if (!boardElement.get()?.contains(event.target as Node)) {
                 // Click outside => reset selection
                 focus.set(noFocus)
             }
