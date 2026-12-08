@@ -14,9 +14,15 @@ import {
 } from "../../components/Icons"
 import { SubmenuProps } from "./ContextMenuView"
 import { canMove } from "../board-permissions"
+import { cx } from "../../components/cx"
+import styles from "./ContextMenuView.module.css"
 
 const createSubMenuByAxis = (axis: Axis) => (props: SubmenuProps) => {
-    return <div className={`submenu alignment ${axis}`}>{alignmentsSubMenu(axis, props)}</div>
+    return (
+        <div className={cx(styles.submenu, axis === "x" ? styles.alignmentX : styles.alignmentY)} data-test="submenu">
+            {alignmentsSubMenu(axis, props)}
+        </div>
+    )
 }
 
 export function alignmentsMenu(axis: Axis, props: SubmenuProps) {
@@ -29,7 +35,7 @@ export function alignmentsMenu(axis: Axis, props: SubmenuProps) {
         return !hasItemsToAlign && !hasItemsToDistribute
             ? []
             : [
-                  <div className="icon-group align">
+                  <div className={styles.group}>
                       {hasItemsToAlign && (
                           <span
                               className={L.view(enabled, (e) => (e ? "icon" : "icon disabled"))}
@@ -124,7 +130,7 @@ export function alignmentsSubMenu(axis: Axis, props: SubmenuProps) {
             ? []
             : axis === "x"
               ? [
-                    <div className="icon-group align">
+                    <div className={styles.group}>
                         {hasItemsToAlign && (
                             <span
                                 className="icon"
@@ -167,7 +173,7 @@ export function alignmentsSubMenu(axis: Axis, props: SubmenuProps) {
                     </div>,
                 ]
               : [
-                    <div className="icon-group align">
+                    <div className={styles.group}>
                         {hasItemsToAlign && (
                             <span
                                 className="icon"

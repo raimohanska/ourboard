@@ -1,6 +1,7 @@
 import { h } from "harmaja"
 import * as L from "lonna"
 import { Rect } from "../../../common/src/geometry"
+import styles from "./RectangularDragSelection.module.css"
 
 export const RectangularDragSelection = ({ rect }: { rect: L.Property<Rect | null> }) => {
     return L.view(
@@ -8,7 +9,7 @@ export const RectangularDragSelection = ({ rect }: { rect: L.Property<Rect | nul
         (r) =>
             r && (
                 <span
-                    className="rectangular-selection"
+                    className={styles.selection}
                     style={{
                         left: r.x + "em",
                         top: r.y + "em",

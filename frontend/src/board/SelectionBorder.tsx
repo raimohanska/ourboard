@@ -6,6 +6,8 @@ import { BoardFocus } from "./board-focus"
 import { onBoardItemDrag } from "./item-drag"
 import { Dispatch } from "../store/board-store"
 import { canMove } from "./board-permissions"
+import { cx } from "../components/cx"
+import styles from "./SelectionBorder.module.css"
 
 type Horizontal = "left" | "right"
 type Vertical = "top" | "bottom"
@@ -40,8 +42,8 @@ export const SelectionBorder = ({
         (i) => !i.hidden && canMove(i),
         (m) =>
             m ? (
-                <span className="selection-control" style={style}>
-                    <span className="corner-resize-drag top left"></span>
+                <span className={styles.selection} style={style}>
+                    <span className={cx(styles.corner, styles.top, styles.left)}></span>
                     <DragCorner {...{ horizontal: "left", vertical: "top" }} />
                     <DragCorner {...{ horizontal: "left", vertical: "bottom" }} />
                     <DragCorner {...{ horizontal: "right", vertical: "top" }} />
@@ -113,6 +115,13 @@ export const SelectionBorder = ({
                 },
             )
 
-        return <span ref={ref} draggable={true} className={`corner-resize-drag ${horizontal} ${vertical}`} />
+        return (
+            <span
+                ref={ref}
+                draggable={true}
+                className={cx(styles.corner, styles[horizontal], styles[vertical])}
+                data-test={`resize-handle-${vertical}-${horizontal}`}
+            />
+        )
     }
 }

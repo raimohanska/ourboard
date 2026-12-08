@@ -1,6 +1,9 @@
 import { h } from "harmaja"
 import { ResetZoomIcon, ZoomInIcon, ZoomOutIcon } from "../../components/Icons"
 import { ZoomAndScrollControls } from "../board-scroll-and-zoom"
+import { cx } from "../../components/cx"
+import toolbar from "./toolbar.module.css"
+import styles from "./ZoomControls.module.css"
 
 export function ZoomControls({
     increaseZoom,
@@ -8,14 +11,18 @@ export function ZoomControls({
     resetZoom,
 }: Pick<ZoomAndScrollControls, "increaseZoom" | "decreaseZoom" | "resetZoom">) {
     return (
-        <span className="zoom-controls" onClick={(e) => e.stopPropagation()}>
-            <span className="icon" title="Zoom in" onClick={() => increaseZoom("preserveCenter")}>
+        <span className={styles.zoomControls} onClick={(e) => e.stopPropagation()}>
+            <span className={cx("icon", toolbar.button)} title="Zoom in" onClick={() => increaseZoom("preserveCenter")}>
                 <ZoomInIcon />
             </span>
-            <span className="icon" title="Reset zoom" onClick={() => resetZoom("preserveCenter")}>
+            <span className={cx("icon", toolbar.button)} title="Reset zoom" onClick={() => resetZoom("preserveCenter")}>
                 <ResetZoomIcon />
             </span>
-            <span className="icon" title="Zoom out" onClick={() => decreaseZoom("preserveCenter")}>
+            <span
+                className={cx("icon", toolbar.button)}
+                title="Zoom out"
+                onClick={() => decreaseZoom("preserveCenter")}
+            >
                 <ZoomOutIcon />
             </span>
         </span>

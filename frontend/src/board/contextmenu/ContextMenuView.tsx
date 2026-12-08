@@ -16,6 +16,8 @@ import { lockMenu } from "./lock"
 import { hideContentsMenu } from "./hideContents"
 import { textFormatsMenu } from "./textFormats"
 import { nonNull } from "../board-scroll-and-zoom"
+import { cx } from "../../components/cx"
+import styles from "./ContextMenuView.module.css"
 
 export type SubmenuProps = {
     focusedItems: L.Property<{ items: Item[]; connections: Connection[] }>
@@ -54,11 +56,10 @@ const getSelectionBounds = (items: ItemsAndConnections, b: Board): Bounds => {
 }
 
 const getStyleAndClass = (bounds: Bounds) => (vr: Rect) => {
-    const cn = "context-menu-positioner"
     if (bounds === null) {
         return {
             style: null,
-            className: cn,
+            className: styles.positioner,
         }
     }
     const { minX, maxX, minY, maxY } = bounds
@@ -70,7 +71,7 @@ const getStyleAndClass = (bounds: Bounds) => (vr: Rect) => {
             right: alignRight ? `calc(100% - min(${maxX}em, ${vr.x + vr.width}em))` : undefined,
             top: topOfItem ? `${minY}em` : `${maxY}em`,
         },
-        className: cn + (topOfItem ? " item-top" : " item-bottom"),
+        className: cx(styles.positioner, topOfItem ? styles.itemTop : styles.itemBottom),
     }
 }
 
@@ -132,7 +133,7 @@ export const ContextMenuView = ({
                     onDoubleClick={captureEvents}
                     onClick={captureEvents}
                 >
-                    <div className="context-menu">
+                    <div className={styles.menu} data-test="context-menu">
                         <ListView observable={activeWidgets} renderItem={(x) => x} getKey={(x) => x} />
                     </div>
                     {L.view(submenu, (show) => (show ? show(props) : null))}

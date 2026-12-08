@@ -1,5 +1,6 @@
 import { Fragment, h } from "harmaja"
 import * as L from "lonna"
+import styles from "./ModalContainer.module.css"
 
 export function ModalContainer({ content }: { content: L.Atom<JSX.Element | null> }) {
     const stopPropagation = (e: JSX.KeyboardEvent) => {
@@ -8,14 +9,14 @@ export function ModalContainer({ content }: { content: L.Atom<JSX.Element | null
     return L.view(content, (c) => {
         if (!c) return null
         return (
-            <div className="modal-container">
+            <div className={styles.overlay}>
                 <div
                     onKeyUp={stopPropagation}
                     onKeyDown={stopPropagation}
                     onKeyPress={stopPropagation}
-                    className="modal-dialog"
+                    className={styles.dialog}
                 >
-                    <div id="modal-close" className="modal-close" onClick={() => content.set(null)}>
+                    <div id="modal-close" className={styles.close} onClick={() => content.set(null)}>
                         <CrossIcon />
                     </div>
                     {c}

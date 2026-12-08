@@ -1,7 +1,6 @@
 import { HarmajaRouter, Navigator } from "harmaja-router"
 import * as L from "lonna"
 import { Board, BoardStub, EventFromServer } from "../../common/src/domain"
-import "./app.scss"
 import { Dispatch } from "./store/server-connection"
 
 export const BOARD_PATH = "/b/:boardId"

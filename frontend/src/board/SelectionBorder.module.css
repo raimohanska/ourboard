@@ -1,0 +1,50 @@
+.selection {
+    display: block;
+    pointer-events: none;
+    border: 2px solid var(--color-primary);
+    position: absolute;
+    z-index: 40000006;
+}
+
+.corner {
+    pointer-events: all;
+    box-shadow: 2px 2px 5px 0px rgba(0, 0, 0, 0.16);
+    position: absolute;
+    display: block;
+    width: 10px;
+    height: 10px;
+    background: white;
+    border-radius: 20%;
+    border: 1px solid var(--color-border);
+
+    [data-touch="true"] & {
+        width: max(0.8rem, min(1.5rem, 1em));
+        height: max(0.8rem, min(1.5rem, 1em));
+    }
+}
+
+.left.top,
+.right.bottom {
+    cursor: nwse-resize;
+}
+
+.left.bottom,
+.right.top {
+    cursor: nesw-resize;
+}
+
+.left {
+    left: -7px;
+}
+
+.right {
+    right: -7px;
+}
+
+.top {
+    top: -7px;
+}
+
+.bottom {
+    bottom: -7px;
+}

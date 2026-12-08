@@ -3,12 +3,13 @@ import { h } from "harmaja"
 import _ from "lodash"
 import * as L from "lonna"
 import { Board, EventFromServer, ServerConfig } from "../../common/src/domain"
-import "./app.scss"
+import "./style/index.css"
 import { isNotNull } from "../../common/src/isNotNull"
 import { BoardNavigation } from "./board-navigation"
 import { BoardView } from "./board/BoardView"
 import { IS_TOUCHSCREEN } from "./board/touchScreen"
 import { DashboardView } from "./dashboard/DashboardView"
+import { isEmbedded } from "./embedding"
 import { assetStore } from "./store/asset-store"
 import boardLocalStore from "./store/board-local-store"
 import { BoardState, BoardStore } from "./store/board-store"
@@ -44,7 +45,7 @@ const App = () => {
         .forEach(recentBoards.storeRecentBoard)
 
     return (
-        <div className={IS_TOUCHSCREEN ? "touch" : "notouch"}>
+        <div id="root" data-touch={IS_TOUCHSCREEN} data-embedded={isEmbedded()}>
             {L.view(page, (page) => {
                 switch (page.page) {
                     case "Board":

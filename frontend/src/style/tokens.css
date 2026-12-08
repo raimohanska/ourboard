@@ -1,0 +1,30 @@
+/*
+ * Values shared across stylesheets.
+ *
+ * Custom properties can't be used in media queries, so the narrow-screen breakpoint is written out
+ * as `(width <= 700px)` wherever it's needed. Inline SVG colors in components/UIColors.ts mirror
+ * some of these colors.
+ */
+:root {
+    --color-text: #00263a;
+    --color-primary: #35b2dc;
+    --color-accent: #ff5544;
+    --color-disabled: lightgrey;
+    --color-background: #f4f4f6;
+    --color-border: #cccccc;
+    --color-connection: #444444;
+
+    --font-family: Raleway, sans-serif;
+
+    --header-height: 2.4rem;
+    --fixed-toolbar-height: 5rem;
+    --drag-edge-width: 1rem;
+}
+
+/*
+ * z-indices are written out instead of being custom properties, because the CSS minifier stores
+ * numbers in custom properties as 32-bit floats and would round these to the same value. From
+ * bottom to top: board items (board/zIndices.ts), selection border 40000006, cursors 40000008,
+ * connections (board/zIndices.ts), tool layer and context menu 400000010, header 400000011,
+ * modal 400000020.
+ */

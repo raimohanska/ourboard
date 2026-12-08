@@ -1,0 +1,10 @@
+.editable {
+    border: 2px solid transparent;
+
+    &[contenteditable="false"]:hover,
+    &:focus {
+        border: 2px solid #2f80edd9;
+        outline: none;
+        font-size: 1rem;
+    }
+}

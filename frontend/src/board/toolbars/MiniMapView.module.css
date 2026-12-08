@@ -1,0 +1,60 @@
+.minimap {
+    font-size: 1vw;
+    display: inline-block;
+    position: absolute;
+    bottom: 1rem;
+    right: 1rem;
+    background: white;
+    border: 0.3em solid #eeeeee88;
+    box-sizing: content-box;
+    border-bottom-width: 3rem;
+    min-width: 6rem;
+
+    @media (width <= 700px) {
+        display: none;
+    }
+
+    [data-embedded="true"] & {
+        display: none;
+    }
+}
+
+.content {
+    position: relative;
+}
+
+.viewArea {
+    display: inline-block;
+    position: absolute;
+    border: 1px solid var(--color-text);
+}
+
+.item {
+    display: inline-block;
+    position: absolute;
+    background: var(--color-primary);
+    border: 2px solid var(--color-primary);
+}
+
+.containerItem {
+    opacity: 0.5;
+}
+
+.zoomToolbar {
+    position: absolute;
+    font-size: 1.5em;
+    right: 0;
+    top: 100%;
+    color: var(--color-text);
+    left: 0;
+    padding: 0.3em;
+
+    [data-touch="true"] & {
+        display: none;
+    }
+}
+
+.disabled {
+    opacity: 0.3;
+    pointer-events: none;
+}

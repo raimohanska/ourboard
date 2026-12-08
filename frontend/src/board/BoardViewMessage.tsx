@@ -3,6 +3,7 @@ import * as L from "lonna"
 import { signIn } from "../google-auth"
 import { BoardAccessStatus } from "../store/board-store"
 import { UserSessionState } from "../store/user-session-store"
+import styles from "./BoardViewMessage.module.css"
 
 export const BoardViewMessage = ({
     boardAccessStatus,
@@ -15,8 +16,8 @@ export const BoardViewMessage = ({
     return L.combine(boardAccessStatus, L.view(sessionState, "status"), (s: BoardAccessStatus, sessionStatus) => {
         if (s === "not-found") {
             return (
-                <div className="board-status-message">
-                    <div>
+                <div className={styles.message} data-test="board-status-message">
+                    <div className={styles.text}>
                         <p>Board not found. A typo, maybe?</p>
                     </div>
                 </div>
@@ -24,8 +25,8 @@ export const BoardViewMessage = ({
         }
         if (s === "denied-permanently") {
             return (
-                <div className="board-status-message">
-                    <div>
+                <div className={styles.message} data-test="board-status-message">
+                    <div className={styles.text}>
                         <p>
                             Sorry, access denied. Click <a onClick={signIn}>here</a> to sign in with another account.
                         </p>
@@ -36,8 +37,8 @@ export const BoardViewMessage = ({
         if (s === "login-required") {
             if (sessionStatus === "login-failed") {
                 return (
-                    <div className="board-status-message">
-                        <div>
+                    <div className={styles.message} data-test="board-status-message">
+                        <div className={styles.text}>
                             Something went wrong with logging in. Click <a onClick={signIn}>here</a> to try again.
                         </div>
                     </div>
@@ -45,8 +46,8 @@ export const BoardViewMessage = ({
             }
 
             return (
-                <div className="board-status-message">
-                    <div>
+                <div className={styles.message} data-test="board-status-message">
+                    <div className={styles.text}>
                         This board is for authorized users only. Click <a onClick={signIn}>here</a> to sign in.
                     </div>
                 </div>

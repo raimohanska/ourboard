@@ -5,6 +5,7 @@ import { DecreaseFontSizeIcon, IncreaseFontSizeIcon } from "../../components/Ico
 import { SubmenuProps } from "./ContextMenuView"
 import { black, disabledColor } from "../../components/UIColors"
 import { canChangeFont } from "../board-permissions"
+import styles from "./ContextMenuView.module.css"
 
 type MenuIconProps = {
     onClick: () => void
@@ -35,7 +36,7 @@ export function fontSizesMenu({ board, focusedItems, dispatch }: SubmenuProps) {
         !any
             ? []
             : [
-                  <div className="font-size icon-group">
+                  <div className={styles.group}>
                       <span className={className} onClick={increaseFont} title="Bigger font">
                           <IncreaseFontSizeIcon />
                       </span>

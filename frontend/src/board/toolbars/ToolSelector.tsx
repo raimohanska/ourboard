@@ -5,6 +5,8 @@ import { Color } from "../../../../common/src/domain"
 import { black } from "../../components/UIColors"
 import { Tool, ToolController } from "../tool-selection"
 import { IS_TOUCHSCREEN } from "../touchScreen"
+import { cx } from "../../components/cx"
+import styles from "./MainToolBar.module.css"
 
 export const ToolSelector = ({ toolController }: { toolController: ToolController }) => {
     const tool = toolController.tool
@@ -104,13 +106,15 @@ const ToolIcon = ({
     const selectTool = () => currentTool.set(name)
     return (
         <span
-            className={L.view(currentTool, (s) => (s === name ? "tool active" : "tool") + " " + name)}
+            className={L.view(currentTool, (s) =>
+                cx(styles.tool, s === name && styles.active, name === "line" && styles.line),
+            )}
             title={tooltip}
             onClick={selectTool}
             onTouchStart={selectTool}
         >
-            <span className="icon">{L.view(currentTool, () => svg(black))}</span>
-            <span className="text">{capitalize(name)}</span>
+            <span className={cx("icon", styles.toolIcon)}>{L.view(currentTool, () => svg(black))}</span>
+            <span className={styles.toolLabel}>{capitalize(name)}</span>
         </span>
     )
 }

@@ -10,6 +10,8 @@ import { Dispatch } from "../store/board-store"
 import { ToolController } from "./tool-selection"
 import { DragBorder } from "./DragBorder"
 import { itemZIndex } from "./zIndices"
+import itemStyles from "./item.module.css"
+import styles from "./VideoView.module.css"
 
 export const VideoView = ({
     id,
@@ -34,7 +36,7 @@ export const VideoView = ({
     dispatch: Dispatch
     assets: AssetStore
 }) => {
-    const { onClick, onTouchStart } = itemSelectionHandler(
+    const { onClick, onTouchStart, selected } = itemSelectionHandler(
         id,
         "video",
         focus,
@@ -46,7 +48,10 @@ export const VideoView = ({
     )
     return (
         <span
-            className="video"
+            className={itemStyles.item}
+            data-test="item-video"
+            data-selected={selected}
+            data-locked={isLocked}
             onClick={onClick}
             onTouchStart={onTouchStart}
             ref={itemDragToMove(id, board, focus, toolController, coordinateHelper, latestConnection, dispatch, false)}
@@ -63,11 +68,11 @@ export const VideoView = ({
                 }),
             )}
         >
-            <video id="video" controls={true} preload="none">
+            <video id="video" className={styles.video} controls={true} preload="none">
                 <source id="mp4" src={L.view(video, (i) => assets.getAsset(i.assetId, i.src))} type="video/mp4" />
                 <p>Your user agent does not support the HTML5 Video element.</p>
             </video>
-            {L.view(isLocked, (l) => l && <span className="lock">🔒</span>)}
+            {L.view(isLocked, (l) => l && <span>🔒</span>)}
             <DragBorder {...{ id, board, toolController, coordinateHelper, latestConnection, focus, dispatch }} />
         </span>
     )

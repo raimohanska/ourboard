@@ -26,9 +26,11 @@ test.describe("API endpoints", () => {
             await board.assertBoardName("Updated board name")
         })
 
-        const item = await Api.createNote(accessToken, id, "API note", { container: "API notes" })
+        const item = await Api.createNote(accessToken, id, "API note", { container: "API notes", color: "none" })
 
-        await expect(board.getNote("API note")).toBeVisible()
+        const apiNote = board.getNote("API note")
+        await expect(apiNote).toBeVisible()
+        await expect(apiNote.getByTestId("item-shape")).toHaveCSS("border-top-style", "dashed")
 
         await test.step("Update item", async () => {
             await Api.updateItem(accessToken, id, item.id, {
