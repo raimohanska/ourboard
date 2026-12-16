@@ -5,6 +5,7 @@ import { VisibilityIcon, VisibilityOffIcon } from "../../components/Icons"
 import { canChangeVisibility } from "../board-permissions"
 import { hasContentHidden, toggleContentsHidden } from "../item-hide-contents"
 import { SubmenuProps } from "./ContextMenuView"
+import styles from "./ContextMenuView.module.css"
 
 export function hideContentsMenu({ board, focusedItems, dispatch }: SubmenuProps) {
     const containers = L.view(focusedItems, (items) => items.items.filter(isContainer))
@@ -22,7 +23,7 @@ export function hideContentsMenu({ board, focusedItems, dispatch }: SubmenuProps
         return !hasContainers
             ? []
             : [
-                  <div className="icon-group visibility">
+                  <div className={styles.group}>
                       <span
                           className={className}
                           onClick={() => {

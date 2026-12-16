@@ -1,0 +1,48 @@
+.offline {
+    font-size: 0.8em;
+    opacity: 0.8;
+    cursor: pointer;
+
+    @media (width <= 700px) {
+        display: none;
+    }
+}
+
+.otherUsers {
+    position: relative;
+
+    @media (width <= 700px) {
+        display: none;
+    }
+}
+
+.popUp {
+    position: absolute;
+    top: 1em;
+    right: 0;
+    min-width: 10em;
+    background-color: white;
+    border-radius: 0px 0px 3px 3px;
+    padding: 1.5em 1em 1em;
+    text-align: right;
+    display: none;
+    border-bottom: 2px solid #e7e8e8;
+
+    .otherUsers:hover & {
+        display: block;
+    }
+}
+
+.list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.bringAll {
+    margin-bottom: 0.5em;
+}
+
+.you {
+    opacity: 0.5;
+}

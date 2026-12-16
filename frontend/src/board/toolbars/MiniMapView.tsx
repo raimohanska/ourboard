@@ -6,6 +6,9 @@ import { DND_GHOST_HIDING_IMAGE } from "../item-drag"
 import { onSingleTouch } from "../touchScreen"
 import { ZoomControls } from "./ZoomControls"
 import { ZoomAndScrollControls } from "../board-scroll-and-zoom"
+import { cx } from "../../components/cx"
+import toolbar from "./toolbar.module.css"
+import styles from "./MiniMapView.module.css"
 
 export const MiniMapView = ({
     viewRect,
@@ -13,7 +16,8 @@ export const MiniMapView = ({
     increaseZoom,
     decreaseZoom,
     resetZoom,
-}: { viewRect: L.Atom<Rect>; board: L.Property<Board> } & Pick<
+    zoomEnabled,
+}: { viewRect: L.Atom<Rect>; board: L.Property<Board>; zoomEnabled: L.Property<boolean> } & Pick<
     ZoomAndScrollControls,
     "increaseZoom" | "decreaseZoom" | "resetZoom"
 >) => {
@@ -80,7 +84,7 @@ export const MiniMapView = ({
 
     return (
         <div
-            className="minimap"
+            className={cx(toolbar.toolbar, styles.minimap)}
             style={minimapStyle}
             onDragOver={onDragOver}
             onTouchStart={onTouchStart}
@@ -88,21 +92,21 @@ export const MiniMapView = ({
             onTouchEnd={onTouchEnd}
             onClick={onClick}
         >
-            <div className="content" ref={contentElement.set}>
+            <div className={styles.content} ref={contentElement.set}>
                 <ListView
                     observable={L.view(L.view(board, "items"), Object.values)}
                     renderObservable={renderItem}
                     getKey={(i) => i.id}
                 />
                 <div
-                    className="viewarea"
+                    className={styles.viewArea}
                     draggable={true}
                     onDragStart={onDragStart}
                     onDragEnd={onDragEnd}
                     style={viewAreaStyle}
                 />
             </div>
-            <div className="zoom-toolbar board-tool">
+            <div className={L.view(zoomEnabled, (e) => cx(styles.zoomToolbar, !e && styles.disabled))}>
                 <ZoomControls {...{ increaseZoom, decreaseZoom, resetZoom, viewRect }} />
             </div>
         </div>
@@ -116,6 +120,6 @@ export const MiniMapView = ({
             height: item.height * ratio + "px",
         }))
         const type = item.get().type
-        return <span className={"item " + type} style={style} />
+        return <span className={cx(styles.item, type === "container" && styles.containerItem)} style={style} />
     }
 }

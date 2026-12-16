@@ -1,0 +1,9 @@
+.link {
+    text-decoration: none;
+    color: var(--color-text);
+}
+
+.icon {
+    vertical-align: top;
+    margin-right: 0.5em;
+}

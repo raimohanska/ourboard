@@ -1,0 +1,13 @@
+/* What all board items have in common. In the base layer, so each item type's styles override it. */
+@layer base {
+    .item {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+
+        [data-tool="connect"] &:hover {
+            border: 1px solid black;
+        }
+    }
+}

@@ -1,0 +1,37 @@
+.wrapper {
+    width: 100%;
+    display: flex;
+    padding: 0;
+
+    * {
+        user-select: initial;
+    }
+}
+
+.fullHeight {
+    height: 100%;
+}
+
+/*
+ * These selectors are more specific than they'd otherwise need to be, to override the styles of
+ * Quill and of quill-cursors, which adds its styles at runtime after ours.
+ */
+.wrapper > .editor {
+    width: 100%;
+    height: fit-content;
+    overflow: visible;
+
+    > :global(.ql-editor) {
+        padding: 0.1em;
+
+        ol,
+        ul {
+            padding: 0;
+        }
+    }
+
+    :global(.ql-cursors .ql-cursor-name) {
+        margin: 0.1em 0.4em 0.05em;
+        font-size: min(1rem, 0.7em);
+    }
+}

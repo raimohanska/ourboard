@@ -1,0 +1,79 @@
+.container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Defaults for everything on the board page. In the base layer, so component styles override them. */
+@layer base {
+    .container * {
+        box-sizing: border-box;
+        user-select: none;
+    }
+
+    .container [contenteditable="true"] {
+        /* Safari needs the prefix: https://developer.mozilla.org/en-US/docs/Web/CSS/user-select */
+        -webkit-user-select: text;
+        user-select: text;
+    }
+}
+
+.contentContainer {
+    flex-grow: 1;
+    height: 80%;
+    position: relative;
+    margin-top: var(--header-height);
+
+    @media (width <= 700px) {
+        margin-top: calc(var(--header-height) + var(--fixed-toolbar-height));
+    }
+}
+
+.scrollContainer {
+    height: 100%;
+    overflow: auto;
+    background: var(--color-background);
+
+    [data-embedded="true"] & {
+        overflow: hidden;
+    }
+}
+
+.borderContainer {
+    box-sizing: content-box;
+}
+
+.board {
+    background-color: #f2f2f3;
+    background-image:
+        linear-gradient(
+            45deg,
+            var(--color-background) 25%,
+            transparent 25%,
+            transparent 75%,
+            var(--color-background) 75%
+        ),
+        linear-gradient(
+            45deg,
+            var(--color-background) 25%,
+            transparent 25%,
+            transparent 75%,
+            var(--color-background) 75%
+        );
+    background-size: 60em 60em;
+    background-position:
+        0 0,
+        30em 30em;
+    width: 100%;
+    height: 100%;
+    position: relative;
+
+    &[data-tool="pan"] {
+        cursor: grab;
+
+        &:active {
+            cursor: grabbing; /* FIXME: doesnt work on chrome even with vendor prefixing */
+        }
+    }
+}

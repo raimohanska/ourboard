@@ -1,0 +1,4 @@
+.video {
+    width: calc(100% - 2 * var(--drag-edge-width));
+    height: calc(100% - 2 * var(--drag-edge-width));
+}

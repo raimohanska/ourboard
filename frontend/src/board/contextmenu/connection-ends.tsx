@@ -14,11 +14,13 @@ import {
 } from "../../components/Icons"
 import { SubmenuProps } from "./ContextMenuView"
 import { canChangeShapeAndColor } from "../board-permissions"
+import { cx } from "../../components/cx"
+import styles from "./ContextMenuView.module.css"
 
-const styles: ConnectionEndStyle[] = ["arrow", "black-dot", "none"]
+const endStyles: ConnectionEndStyle[] = ["arrow", "black-dot", "none"]
 function nextStyle(style: ConnectionEndStyle) {
-    const i = styles.indexOf(style)
-    return styles[(i + 1) % styles.length]
+    const i = endStyles.indexOf(style)
+    return endStyles[(i + 1) % endStyles.length]
 }
 
 export function connectionEndsMenu({ board, focusedItems, dispatch }: SubmenuProps) {
@@ -27,14 +29,14 @@ export function connectionEndsMenu({ board, focusedItems, dispatch }: SubmenuPro
         connections.length === 1 && connections[0].action === "connect" ? connections[0] : null,
     )
     const enabled = L.view(connections, (connections) => connections.some(canChangeShapeAndColor))
-    const className = enabled.pipe(L.map((e) => (e ? "icon" : "icon disabled")))
+    const className = enabled.pipe(L.map((e) => cx("icon", styles.connectionEnd, !e && "disabled")))
 
     return L.view(singleConnection, (connection) => {
         if (!connection) return []
         return !connection
             ? []
             : [
-                  <div className="connection-ends icon-group">
+                  <div className={styles.group}>
                       <span
                           className={className}
                           onClick={() =>

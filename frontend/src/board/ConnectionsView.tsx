@@ -16,6 +16,8 @@ import { BoardCoordinateHelper } from "./board-coordinates"
 import { BoardFocus, getSelectedConnectionIds } from "./board-focus"
 import { existingConnectionHandler } from "./item-connect"
 import { Z_CONNECTIONS } from "./zIndices"
+import { cx } from "../components/cx"
+import styles from "./ConnectionsView.module.css"
 
 export const ConnectionsView = ({
     board,
@@ -102,7 +104,7 @@ export const ConnectionsView = ({
                 renderObservable={ConnectionNode}
                 getKey={(c) => c.id + c.type}
             />
-            <svg className="connections" style={svgElementStyle}>
+            <svg style={svgElementStyle}>
                 <ListView
                     observable={connectionsWithItemsPopulated}
                     renderObservable={(_key, conn) => {
@@ -130,7 +132,9 @@ export const ConnectionsView = ({
                         return (
                             <g>
                                 <path
-                                    className={L.view(conn, (c) => (c.selected ? "connection selected" : "connection"))}
+                                    className={L.view(conn, (c) =>
+                                        cx(styles.connection, c.selected && styles.selected),
+                                    )}
                                     d={curve}
                                 ></path>
                             </g>
@@ -202,19 +206,18 @@ export const ConnectionsView = ({
                 onClick={selectThisConnection}
                 onDragStart={selectThisConnection}
                 style={wrapperStyle}
-                className="connection-node-grabber-helper"
+                className={styles.grabber}
             >
                 <div
                     id={id}
-                    className={L.view(cNode, (cn) => {
-                        let cls = `connection-node ${cn.type}-node ${cn.style}-style `
-
-                        if (cn.selected) cls += "highlight "
-
-                        cls += cn.node.side === "none" ? "unattached" : "attached"
-
-                        return cls
-                    })}
+                    className={L.view(cNode, (cn) =>
+                        cx(
+                            styles.node,
+                            cn.style === "black-dot" && styles.blackDot,
+                            cn.style === "arrow" && styles.arrow,
+                            cn.selected && styles.highlight,
+                        ),
+                    )}
                     style={nodeStyle}
                 ></div>
             </div>

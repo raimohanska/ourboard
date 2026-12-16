@@ -1,0 +1,75 @@
+.header {
+    position: fixed;
+    top: 0;
+    white-space: nowrap;
+    border-bottom: 2px solid #e7e8e8;
+    font-size: 0.8em;
+    z-index: 400000011;
+    padding: 0 0.8em;
+    height: var(--header-height);
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    background: #fffffff8;
+    color: var(--color-text);
+
+    @media (width <= 700px) {
+        border-bottom: none;
+    }
+
+    [data-embedded="true"] & {
+        display: none;
+    }
+}
+
+.logoArea {
+    display: flex;
+    align-items: center;
+}
+
+/* On narrow screens the link moves here from the navigation toolbar. */
+.backLink {
+    display: none;
+
+    @media (width <= 700px) {
+        display: flex;
+        align-items: center;
+    }
+}
+
+.boardInfo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 1rem;
+
+    [data-status="not-found"] & {
+        visibility: hidden;
+    }
+}
+
+.boardName {
+    margin-right: 0.5em;
+}
+
+.readOnly {
+    color: gray;
+    border-radius: 0.5em;
+    padding: 1px 0.5em;
+    font-size: 0.6em;
+    vertical-align: middle;
+}
+
+.boardButton svg {
+    height: 1em;
+}
+
+.boardButton:not(:first-of-type) svg {
+    margin-left: 0.21em;
+}
+
+.rightPanel {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}

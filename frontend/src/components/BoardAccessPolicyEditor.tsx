@@ -3,6 +3,8 @@ import * as L from "lonna"
 import { AccessListEntry, BoardAccessPolicy, BoardAccessPolicyDefined } from "../../../common/src/domain"
 import { Checkbox, TextInput } from "../components/components"
 import { defaultAccessPolicy, LoggedIn } from "../store/user-session-store"
+import styles from "./BoardAccessPolicyEditor.module.css"
+import formRow from "./formRow.module.css"
 
 type BoardAccessPolicyEditorProps = {
     accessPolicy: L.Atom<BoardAccessPolicy>
@@ -16,13 +18,13 @@ export const BoardAccessPolicyEditor = ({ accessPolicy, user }: BoardAccessPolic
     })
 
     return (
-        <div className="board-access-editor">
-            <div className="restrict-toggle">
+        <div>
+            <div className={styles.toggle}>
                 <Checkbox checked={restrictAccessToggle}>
                     Restrict access to specific domains / email addresses
                 </Checkbox>
             </div>
-            <div className="domain-restrict-details">
+            <div className={styles.details}>
                 {L.view(
                     accessPolicy,
                     (a) => !!a && !a.publicWrite,
@@ -82,9 +84,10 @@ const BoardAccessPolicyDetailsEditor = ({
 
     return (
         <>
-            <div className="input-and-button">
+            <div className={formRow.row}>
                 <TextInput ref={inputRef} value={currentInputText} type="text" placeholder="Enter email or domain" />
                 <button
+                    className={styles.button}
                     onClick={(e) => {
                         e.preventDefault()
                         addToAllowListIfValid(currentInputText.get())
@@ -99,13 +102,14 @@ const BoardAccessPolicyDetailsEditor = ({
                 observable={allowList}
                 renderItem={(entry) => {
                     return (
-                        <div className="input-and-button">
-                            <div className="filled-entry">
+                        <div className={formRow.row}>
+                            <div className={styles.entry}>
                                 {"domain" in entry
                                     ? `Allowing everyone with an email address ending in ${entry.domain}`
                                     : `Allowing user ${entry.email} (${entry.access})`}
                             </div>
                             <button
+                                className={styles.button}
                                 disabled={"email" in entry ? entry.email === user.email : false}
                                 onClick={() => allowList.modify((w) => w.filter((e) => e !== entry))}
                             >
@@ -116,7 +120,7 @@ const BoardAccessPolicyDetailsEditor = ({
                 }}
             />
 
-            <p className="allow-public-read">
+            <p className={styles.allowPublicRead}>
                 <Checkbox checked={allowPublicRead}>Anyone with the link can view</Checkbox>
             </p>
         </>

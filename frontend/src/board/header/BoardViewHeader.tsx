@@ -12,6 +12,7 @@ import { SharingModalDialog } from "./SharingModalDialog"
 import { UserInfoView } from "./UserInfoView"
 import { Rect } from "../../../../common/src/geometry"
 import * as uuid from "uuid"
+import styles from "./BoardViewHeader.module.css"
 
 export function BoardViewHeader({
     usersOnBoard,
@@ -51,9 +52,9 @@ export function BoardViewHeader({
     }
 
     return (
-        <header>
-            <span className="logo-area">
-                <BackToAllBoardsLink />
+        <header className={styles.header}>
+            <span className={styles.logoArea}>
+                <BackToAllBoardsLink className={styles.backLink} />
             </span>
             {L.view(
                 board,
@@ -61,12 +62,12 @@ export function BoardViewHeader({
                 (b) =>
                     b && (
                         <>
-                            <span data-test="board-name" id="board-info">
-                                <span id="board-name">
+                            <span data-test="board-name" className={styles.boardInfo}>
+                                <span className={styles.boardName}>
                                     {L.view(accessLevel, (l) =>
                                         l === "read-only" ? (
                                             <span>
-                                                {nameAtom} <small>read-only</small>
+                                                {nameAtom} <small className={styles.readOnly}>read-only</small>
                                             </span>
                                         ) : (
                                             <EditableSpan value={nameAtom} editingThis={editingAtom} />
@@ -92,7 +93,7 @@ export function BoardViewHeader({
                         </>
                     ),
             )}
-            <span className="right-panel">
+            <span className={styles.rightPanel}>
                 <OtherUsersView
                     usersOnBoard={usersOnBoard}
                     board={board}
@@ -114,7 +115,7 @@ export function BoardViewHeader({
 
 const ShareButton = ({ onClick }: { onClick: () => void }) => {
     return (
-        <a className="board-button" title="Sharing and permissions" onClick={onClick}>
+        <a className={styles.boardButton} title="Sharing and permissions" onClick={onClick}>
             <svg viewBox="0 0 25 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <title>Sharing and permissions</title>
                 <path
@@ -138,7 +139,7 @@ const ShareButton = ({ onClick }: { onClick: () => void }) => {
 
 const ForkButton = ({ onClick }: { onClick: () => void }) => {
     return (
-        <a className="board-button" title="Make a copy" onClick={onClick}>
+        <a className={styles.boardButton} title="Make a copy" onClick={onClick}>
             <svg viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <title>Make a copy</title>
                 <rect

@@ -1,0 +1,30 @@
+.userInfo {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-left: 1em;
+}
+
+.loggingIn {
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.avatar {
+    cursor: pointer;
+    margin-right: 0.5em;
+    display: inline-flex;
+
+    .loggedIn & {
+        height: 2em;
+        width: 2em;
+    }
+
+    img {
+        border-radius: 50%;
+    }
+
+    svg {
+        width: 100%;
+    }
+}

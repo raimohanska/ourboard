@@ -2,6 +2,7 @@ import * as L from "lonna"
 import { componentScope, h } from "harmaja"
 import { isURL, sanitizeHTML, createLinkHTML } from "./sanitizeHTML"
 import { IS_TOUCHSCREEN } from "../board/touchScreen"
+import styles from "./HTMLEditableSpan.module.css"
 
 export type EditableSpanProps = {
     value: L.Atom<string>
@@ -110,7 +111,7 @@ export const HTMLEditableSpan = (props: EditableSpanProps) => {
     return (
         <span style={{ cursor: "pointer" }}>
             <span
-                className="editable"
+                className={styles.editable}
                 onBlur={onBlur}
                 contentEditable={L.and(editingThis, editable)}
                 style={L.view(value, (v) => (v ? {} : { display: "inline-block", minWidth: "1em", minHeight: "1em" }))}

@@ -1,6 +1,7 @@
 import * as L from "lonna"
 import { h } from "harmaja"
 import { isFirefox } from "./browser"
+import styles from "./EditableSpan.module.css"
 
 export type EditableSpanProps = {
     value: L.Atom<string>
@@ -69,6 +70,7 @@ export const EditableSpan = (props: EditableSpanProps) => {
         <span onClick={onClick} style={{ cursor: "pointer" }} {...rest}>
             {!!props.showIcon && <span className="icon edit" style={{ marginRight: "0.3em", fontSize: "0.8em" }} />}
             <span
+                className={styles.editable}
                 onBlur={endEditing}
                 contentEditable={editingThis}
                 style={L.view(value, (v) => (v ? {} : { display: "inline-block", minWidth: "1em", minHeight: "1em" }))}

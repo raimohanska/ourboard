@@ -27,6 +27,10 @@ import { TextView } from "./TextView"
 import { ToolController } from "./tool-selection"
 import { itemZIndex } from "./zIndices"
 import { VisibilityOffIcon } from "../components/Icons"
+import { TRANSPARENT } from "../../../common/src/colors"
+import { cx } from "../components/cx"
+import itemStyles from "./item.module.css"
+import styles from "./ItemView.module.css"
 
 export const ItemView = ({
     board,
@@ -95,6 +99,7 @@ export const ItemView = ({
                 : undefined
     }
     const shape = L.view(item, getItemShape)
+    const textClassName = cx(type === "container" && styles.containerText)
     const itemNow = item.get()
 
     return (
@@ -102,18 +107,20 @@ export const ItemView = ({
             title={L.view(isLocked, (l) => (l ? "Item is selected by another user" : ""))}
             ref={ref}
             data-itemid={id}
+            data-test={`item-${type}`}
+            data-selected={selected}
+            data-locked={isLocked}
             draggable={L.view(itemFocus, (f) => f !== "editing")}
             onClick={onClick}
             onTouchStart={onTouchStart}
-            className={L.view(
-                selected,
-                L.view(item, getItemBackground),
-                isLocked,
-                (s, b, l) =>
-                    `${type} ${"color-" + b.replace("#", "").toLowerCase()} ${s ? "selected" : ""} ${
-                        l ? "locked" : ""
-                    }`,
-            )}
+            className={L.view(item, getItemBackground, (background) => {
+                const color = background.toLowerCase()
+                return cx(
+                    itemStyles.item,
+                    styles[type],
+                    (color === "none" || color === TRANSPARENT) && styles.transparent,
+                )
+            })}
             style={L.view(item, (i) => {
                 return {
                     top: 0,
@@ -131,7 +138,10 @@ export const ItemView = ({
             })}
         >
             <span
-                className={L.view(shape, (s) => "shape " + s)}
+                className={L.view(shape, (s) =>
+                    cx(styles.shape, s === "round" && styles.round, s === "diamond" && styles.diamond),
+                )}
+                data-test="item-shape"
                 style={L.view(item, (i) => {
                     return {
                         background: getItemBackground(i),
@@ -141,6 +151,7 @@ export const ItemView = ({
 
             {isTextItem(itemNow) && itemNow.crdt ? (
                 <CollaborativeTextView
+                    className={textClassName}
                     item={item as L.Property<TextItem>}
                     board={board}
                     id={id}
@@ -153,6 +164,7 @@ export const ItemView = ({
                 />
             ) : (
                 <TextView
+                    className={textClassName}
                     id={id}
                     item={item as L.Property<TextItem>}
                     dispatch={dispatch}
@@ -171,7 +183,7 @@ export const ItemView = ({
                 (i) => isContainer(i) && i.contentsHidden,
                 (hidden) =>
                     (hidden && (
-                        <div className="hidden-contents-indicator">
+                        <div className={styles.hiddenContentsIndicator}>
                             <VisibilityOffIcon />
                         </div>
                     )) ??

@@ -1,0 +1,7 @@
+.selection {
+    pointer-events: none;
+    position: absolute;
+    border: 1px solid var(--color-primary);
+    background: #35b2dc33;
+    z-index: 40000008;
+}

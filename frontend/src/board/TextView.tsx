@@ -11,6 +11,7 @@ import { contrastingColor } from "./contrasting-color"
 import { ToolController } from "./tool-selection"
 
 interface TextViewProps {
+    className: string
     id: string
     item: L.Property<TextItem>
     dispatch: Dispatch
@@ -24,6 +25,7 @@ interface TextViewProps {
 }
 
 export function TextView({
+    className,
     id,
     item,
     dispatch,
@@ -59,7 +61,8 @@ export function TextView({
     )
     return (
         <span
-            className="text"
+            className={className}
+            data-test="item-text-editor"
             onDoubleClick={(e) => e.stopPropagation()}
             style={L.combineTemplate({ fontSize, color })}
         >

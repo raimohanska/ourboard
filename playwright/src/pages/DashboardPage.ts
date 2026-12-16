@@ -26,7 +26,7 @@ export function DashboardPage(page: Page, browser: Browser) {
             })
         },
         async goToBoard(name: string) {
-            await page.locator(".recent-boards li").filter({ hasText: name }).first().click()
+            await page.getByTestId("recent-boards").getByRole("listitem").filter({ hasText: name }).first().click()
             return BoardPage(page, browser)
         },
         async goToTutorialBoard() {

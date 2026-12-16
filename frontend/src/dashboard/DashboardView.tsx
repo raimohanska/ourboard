@@ -19,10 +19,13 @@ import { IS_TOUCHSCREEN } from "../board/touchScreen"
 import { BoardAccessPolicyEditor } from "../components/BoardAccessPolicyEditor"
 import { BoardCrdtModeSelector } from "../components/BoardCrdtModeSelector"
 import { TextInput } from "../components/components"
+import { cx } from "../components/cx"
+import formRow from "../components/formRow.module.css"
 import { signIn, signOut } from "../google-auth"
 import { Dispatch } from "../store/board-store"
 import { RecentBoards } from "../store/recent-boards"
 import { canLogin, defaultAccessPolicy, UserSessionState } from "../store/user-session-store"
+import styles from "./DashboardView.module.css"
 
 export const DashboardView = ({
     sessionState,
@@ -39,18 +42,18 @@ export const DashboardView = ({
 }) => {
     const boardName = L.atom("")
     return (
-        <div id="root" className="dashboard">
-            <div className="content">
-                <header>
-                    <h1 id="app-title" data-test="app-title">
+        <div className={styles.dashboard}>
+            <div className={styles.content}>
+                <header className={styles.header}>
+                    <h1 id="app-title" className={styles.title} data-test="app-title">
                         OurBoard
                     </h1>
-                    <p>
+                    <p className={styles.tagline}>
                         Free and <a href="https://github.com/raimohanska/r-board">open-source</a>{" "}
                         online&nbsp;whiteboard.
                     </p>
                 </header>
-                <div className="user-info">
+                <div className={styles.userInfo}>
                     {L.view(sessionState, (user) => {
                         switch (user.status) {
                             case "logged-in":
@@ -69,22 +72,22 @@ export const DashboardView = ({
                         }
                     })}
                 </div>
-                <main>
+                <main className={styles.main}>
                     <CreateBoard
                         {...{ dispatch, sessionState, boardName, recentBoards, eventsFromServer, serverConfig }}
                     />
                     <div>
-                        <div className="user-content">
+                        <div className={styles.userContent}>
                             <RecentBoardsView {...{ recentBoards, boardName }} />
                         </div>
                     </div>
                     <Welcome {...{ recentBoards, dispatch, eventsFromServer, sessionState }} />
                 </main>
             </div>
-            <div className="sponsor">
+            <div className={styles.sponsor}>
                 Sponsored by{" "}
                 <a href="https://www.reaktor.com">
-                    <img className="logo" src="/img/reaktor-logo.jpg" />
+                    <img className={styles.logo} src="/img/reaktor-logo.jpg" />
                 </a>
             </div>
         </div>
@@ -121,32 +124,32 @@ const RecentBoardsView = ({ recentBoards, boardName }: { recentBoards: RecentBoa
                 (empty) =>
                     empty ? null : (
                         <div
-                            className={L.view(
-                                edit,
-                                filtered,
-                                (e, f) => `recent-boards${e ? " edit" : ""}${f ? " filtered" : ""}`,
-                            )}
+                            className={L.view(edit, filtered, (e, f) => cx(e && styles.editing, f && styles.filtered))}
+                            data-test="recent-boards"
                         >
                             <h2>
                                 {L.view(filter, (f) =>
                                     f === "" ? "Your recent boards" : "Found in your recent boards",
                                 )}
                                 {IS_TOUCHSCREEN && (
-                                    <a className="edit" onClick={() => edit.modify((e) => !e)}>
+                                    <a className={styles.editToggle} onClick={() => edit.modify((e) => !e)}>
                                         {L.view(edit, (e) => (e ? "done" : "edit"))}
                                     </a>
                                 )}
                             </h2>
-                            <ul>
+                            <ul className={styles.boardList}>
                                 <ListView
                                     observable={boardsToShow}
                                     getKey={(b) => b.id}
                                     renderItem={(b) => (
-                                        <li>
+                                        <li className={styles.recentBoard}>
                                             <Link<Routes> route={BOARD_PATH} boardId={b.id}>
                                                 {b.name}
                                             </Link>
-                                            <a className="remove" onClick={() => recentBoards.removeRecentBoard(b)}>
+                                            <a
+                                                className={styles.remove}
+                                                onClick={() => recentBoards.removeRecentBoard(b)}
+                                            >
                                                 remove
                                             </a>
                                         </li>
@@ -154,7 +157,7 @@ const RecentBoardsView = ({ recentBoards, boardName }: { recentBoards: RecentBoa
                                 />
                             </ul>
                             {
-                                <div className="view-options">
+                                <div className={styles.viewOptions}>
                                     {L.view(moreBoards, limit, (c, l) =>
                                         c > 0 ? (
                                             <a
@@ -290,7 +293,7 @@ const CreateBoardOptions = ({
                 s.status === "logged-in" ? (
                     <BoardAccessPolicyEditor {...{ accessPolicy, user: s }} />
                 ) : (
-                    <small className="anonymousBoardDisclaimer">
+                    <small className={styles.disclaimer}>
                         Anonymously created boards are accessible to anyone with a link. You may{" "}
                         <a onClick={signIn}>sign in</a> first in order to restrict access to your new board.
                     </small>
@@ -339,9 +342,9 @@ const CreateBoard = ({
     }
 
     return (
-        <form onSubmit={onSubmit} className="create-board">
+        <form onSubmit={onSubmit} className={styles.createBoard}>
             <h2>{L.view(hasRecentBoards, (has) => (has ? "Find or create a board" : "Create a board"))}</h2>
-            <div className="input-and-button">
+            <div className={formRow.row}>
                 <TextInput value={boardName} autoFocus={!IS_TOUCHSCREEN} placeholder="Enter board name" />
                 <button id="create-board-button" data-test="create-board-submit" type="submit" disabled={disabled}>
                     Create

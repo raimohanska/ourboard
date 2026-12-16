@@ -2,15 +2,17 @@ import { h } from "harmaja"
 import * as L from "lonna"
 import { NOTE_COLORS } from "../../../../common/src/colors"
 import { ColoredItem, isColoredItem } from "../../../../common/src/domain"
-import { colorsSubMenu } from "./colors"
+import { colorsSubMenu, swatchClassName } from "./colors"
 import { SubmenuProps } from "./ContextMenuView"
 import { getShapeIcon, shapesSubMenu } from "./shapes"
 import { disabledColor } from "../../components/UIColors"
 import { canChangeShapeAndColor } from "../board-permissions"
+import { cx } from "../../components/cx"
+import styles from "./ContextMenuView.module.css"
 
 function createSubMenu(props: SubmenuProps) {
     return (
-        <div className="submenu">
+        <div className={styles.submenu} data-test="submenu">
             {colorsSubMenu(props)}
             {shapesSubMenu(props)}
         </div>
@@ -29,9 +31,10 @@ export function colorsAndShapesMenu(props: SubmenuProps) {
         return !item
             ? []
             : [
-                  <div className="colors-shapes icon-group">
+                  <div className={styles.group}>
                       <span
-                          className={`icon color ${color.name} ${enabled ? "" : "disabled"}`}
+                          className={cx(swatchClassName(color.name), !enabled && "disabled")}
+                          data-test="colors-and-shapes"
                           onClick={() => props.submenu.modify((v) => (v === createSubMenu ? null : createSubMenu))}
                       >
                           {shapeIcon(enabled ? color.color : disabledColor, enabled ? color.color : undefined)}

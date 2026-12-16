@@ -3,6 +3,7 @@ import * as L from "lonna"
 import { LockIcon, UnlockIcon } from "../../components/Icons"
 import * as P from "../board-permissions"
 import { SubmenuProps } from "./ContextMenuView"
+import styles from "./ContextMenuView.module.css"
 
 export function lockMenu({ board, focusedItems, dispatch }: SubmenuProps) {
     const canLock = L.view(focusedItems, (items) => items.items.some(P.canLock) || items.connections.some(P.canLock))
@@ -33,7 +34,7 @@ export function lockMenu({ board, focusedItems, dispatch }: SubmenuProps) {
     return L.view(hasItems, nextLockState, (hasItems, nextState) => {
         return hasItems
             ? [
-                  <div className="icon-group lock">
+                  <div className={styles.group}>
                       <span
                           className={L.view(enabled, (e) => (e ? "icon" : "icon disabled"))}
                           title={nextState === "locked" ? "Lock item(s)" : "Unlock item(s)"}

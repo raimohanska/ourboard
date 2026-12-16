@@ -24,6 +24,7 @@ import {
 import { black, disabledColor } from "../../components/UIColors"
 import { SubmenuProps } from "./ContextMenuView"
 import { canChangeTextAlign } from "../board-permissions"
+import styles from "./ContextMenuView.module.css"
 
 export function textAlignmentsMenu({ board, focusedItems, dispatch }: SubmenuProps) {
     const textItems = L.view(focusedItems, (items) => items.items.filter(isTextItem))
@@ -55,7 +56,7 @@ export function textAlignmentsMenu({ board, focusedItems, dispatch }: SubmenuPro
         return !all
             ? []
             : [
-                  <div className="icon-group text-align">
+                  <div className={styles.group}>
                       <span
                           className={className}
                           onClick={() => {
@@ -67,7 +68,7 @@ export function textAlignmentsMenu({ board, focusedItems, dispatch }: SubmenuPro
                           {enabled.pipe(L.map((e) => horizontalIcons[ha](e ? black : disabledColor)))}
                       </span>
                   </div>,
-                  <div className="icon-group text-align">
+                  <div className={styles.group}>
                       <span
                           className={className}
                           onClick={() => {

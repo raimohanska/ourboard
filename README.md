@@ -262,6 +262,15 @@ Connect to the local PostgreSQL database
 -   Express server
 -   Typera for HTTP API
 
+### Styling
+
+Components keep their styles in a [CSS Module](https://github.com/css-modules/css-modules) next to them, like `BoardViewHeader.module.css`, written in plain CSS with native nesting. Components that make up one feature, such as the context menu, share a module.
+
+-   Shared values are custom properties in `frontend/src/style/tokens.css`. Element defaults and the `icon` class are in `frontend/src/style/global.css`.
+-   Styles that several components build on, such as the toolbar panel, are in the `base` cascade layer, so a component's own styles override them regardless of specificity or load order. Use `cx()` to apply the shared class alongside the component’s own class.
+-   State that other components or tests need is in data attributes: `data-touch` and `data-embedded` on the app root, `data-status` on the board page, `data-tool` on the board, and `data-selected` and `data-locked` on items.
+-   Tests find elements by `data-test` attributes, roles or titles, never by class names.
+
 ### Developing with production data
 
 Do not run your local server against the production database, or you'll corrupt production. The server's in memory state will be out of sync with DB and bad things will happen.

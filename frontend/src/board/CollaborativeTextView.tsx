@@ -20,12 +20,15 @@ import { contrastingColor } from "./contrasting-color"
 import { preventDoubleClick } from "./double-click"
 import PasteLinkOverText from "./quillPasteLinkOverText"
 import ClickableLink from "./quillClickableLink"
+import { cx } from "../components/cx"
+import styles from "./CollaborativeTextView.module.css"
 
 Quill.register("modules/cursors", QuillCursors)
 Quill.register("modules/pasteLinkOverText", PasteLinkOverText)
 Quill.register(ClickableLink)
 
 interface CollaborativeTextViewProps {
+    className: string
     item: L.Property<TextItem>
     board: L.Property<Board>
     id: string
@@ -37,6 +40,7 @@ interface CollaborativeTextViewProps {
     uiEvents: L.EventStream<LocalUIEvent>
 }
 export function CollaborativeTextView({
+    className,
     id,
     item,
     board,
@@ -124,7 +128,8 @@ export function CollaborativeTextView({
 
     return (
         <div
-            className="quill-wrapper text"
+            className={cx(styles.wrapper, item.get().type === "text" && styles.fullHeight, className)}
+            data-test="item-text-editor"
             onKeyUp={(e) => {
                 e.stopPropagation()
                 if (e.key === "Escape") {
@@ -156,7 +161,7 @@ export function CollaborativeTextView({
             style={L.combineTemplate({ alignItems: L.view(item, getAlignItems) })}
         >
             <div
-                className="quill-editor"
+                className={styles.editor}
                 style={L.combineTemplate({ fontSize, color, pointerEvents })}
                 ref={initQuill}
             />

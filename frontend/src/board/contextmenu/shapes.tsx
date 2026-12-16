@@ -5,6 +5,8 @@ import { Color, isShapedItem, Item, NoteShape, ShapedItem } from "../../../../co
 import { ShapeDiamondIcon, ShapeRectIcon, ShapeRoundIcon, ShapeSquareIcon } from "../../components/Icons"
 import { black, selectedColor } from "../../components/UIColors"
 import { SubmenuProps } from "./ContextMenuView"
+import { cx } from "../../components/cx"
+import styles from "./ContextMenuView.module.css"
 
 const shapes = {
     square: ShapeSquareIcon,
@@ -32,7 +34,7 @@ export function shapesSubMenu({ board, focusedItems, dispatch }: SubmenuProps) {
         return !anyShaped
             ? []
             : [
-                  <div className="shapes icon-group">
+                  <div className={cx(styles.group, styles.shapes)}>
                       {shapeSymbols.map((shape) => {
                           return (
                               <span className="icon" onClick={changeShape(shape.id)}>

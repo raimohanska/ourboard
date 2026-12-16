@@ -1,0 +1,67 @@
+.connection {
+    stroke: var(--color-connection);
+    stroke-width: max(0.1em, 1.5px);
+    stroke-linecap: round;
+    fill: transparent;
+
+    &.selected {
+        stroke: var(--color-primary);
+    }
+}
+
+.node {
+    display: block;
+    width: max(0.4em, 6px);
+    height: max(0.4em, 6px);
+    cursor: pointer;
+    position: absolute;
+}
+
+.blackDot {
+    background: var(--color-connection);
+    border-radius: 50%;
+    width: max(0.3em, 6px);
+    height: max(0.3em, 6px);
+
+    &.highlight {
+        background: var(--color-primary);
+    }
+}
+
+.arrow {
+    box-shadow: none;
+    background: transparent;
+
+    width: 0;
+    height: 0;
+    border-top: max(0.2em, 3px) solid transparent;
+    border-left: max(0.6em, 8px) solid var(--color-connection);
+    border-bottom: max(0.2em, 3px) solid transparent;
+
+    &.highlight {
+        border-top: max(0.3em, 4.5px) solid transparent;
+        border-left: max(0.9em, 12px) solid var(--color-primary);
+        border-bottom: max(0.3em, 4.5px) solid transparent;
+    }
+}
+
+.grabber {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    width: min(4em, 2rem);
+    height: min(4em, 2rem);
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:hover {
+        background: rgba(0, 0, 0, 0.1);
+    }
+
+    [data-tool="connect"] &:hover {
+        background: transparent;
+    }
+}

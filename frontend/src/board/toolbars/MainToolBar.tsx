@@ -15,6 +15,9 @@ import { ToolController } from "../tool-selection"
 import { PaletteView } from "./PaletteView"
 import { ToolSelector } from "./ToolSelector"
 import { CRDTStore } from "../../store/crdt-store"
+import { cx } from "../../components/cx"
+import toolbar from "./toolbar.module.css"
+import styles from "./MainToolBar.module.css"
 
 export const MainToolBar = ({
     coordinateHelper,
@@ -27,6 +30,7 @@ export const MainToolBar = ({
     board,
     onTouchMoveStart,
     boardStore,
+    enabled,
 }: {
     coordinateHelper: BoardCoordinateHelper
     latestNote: L.Property<Note>
@@ -38,6 +42,7 @@ export const MainToolBar = ({
     board: L.Property<Board>
     onTouchMoveStart: () => void
     boardStore: BoardStore
+    enabled: L.Property<boolean>
 }) => {
     type ToolbarPosition = { x?: number; y?: number; orientation: "vertical" | "horizontal" }
     const toolbarPosition = localStorageAtom<ToolbarPosition>("toolbarPosition", { orientation: "horizontal" })
@@ -101,7 +106,14 @@ export const MainToolBar = ({
 
     return (
         <div
-            className={L.view(toolbarPosition, (o) => `main-toolbar board-tool ${o.orientation}`)}
+            className={L.view(toolbarPosition, enabled, (p, e) =>
+                cx(
+                    toolbar.toolbar,
+                    styles.toolbar,
+                    p.orientation === "vertical" ? styles.vertical : styles.horizontal,
+                    !e && styles.disabled,
+                ),
+            )}
             style={toolbarStyle}
             ref={toolbarEl.set}
             draggable="true"
@@ -129,11 +141,11 @@ type UndoProps = {
 const UndoToolIcon = ({ dispatch, boardStore }: UndoProps) => {
     const undo = () => dispatch({ action: "ui.undo" })
     return (
-        <span className="tool undo" title="Undo" onMouseDown={undo} onTouchStart={undo}>
-            <span className="icon">
+        <span className={cx(styles.tool, styles.undo)} title="Undo" onMouseDown={undo} onTouchStart={undo}>
+            <span className={cx("icon", styles.toolIcon)}>
                 <UndoIcon enabled={boardStore.canUndo} />
             </span>
-            <span className="text">Undo</span>
+            <span className={styles.toolLabel}>Undo</span>
         </span>
     )
 }
@@ -141,11 +153,11 @@ const UndoToolIcon = ({ dispatch, boardStore }: UndoProps) => {
 const RedoToolIcon = ({ dispatch, boardStore }: UndoProps) => {
     const redo = () => dispatch({ action: "ui.redo" })
     return (
-        <span className="tool redo" title="Redo" onMouseDown={redo}>
-            <span className="icon">
+        <span className={cx(styles.tool, styles.redo)} title="Redo" onMouseDown={redo}>
+            <span className={cx("icon", styles.toolIcon)}>
                 <RedoIcon enabled={boardStore.canRedo} />
             </span>
-            <span className="text">Redo</span>
+            <span className={styles.toolLabel}>Redo</span>
         </span>
     )
 }
@@ -160,8 +172,13 @@ const DeleteIcon = ({ focus, board, dispatch }: DeleteProps) => {
     const enabled = L.view(focus, (f) => getSelectedConnectionIds(f).size > 0 || getSelectedItemIds(f).size > 0)
     const deleteItem = () => dispatchDeletion(board.get().id, focus.get(), dispatch)
     return (
-        <span className="tool" title="Delete selected item(s)" onMouseDown={deleteItem} onTouchStart={deleteItem}>
-            <span className={L.view(enabled, (e) => (e ? "icon" : "icon disabled"))}>
+        <span
+            className={styles.tool}
+            title="Delete selected item(s)"
+            onMouseDown={deleteItem}
+            onTouchStart={deleteItem}
+        >
+            <span className={L.view(enabled, (e) => cx("icon", styles.toolIcon, !e && "disabled"))}>
                 <svg viewBox="0 0 24 24">
                     <path
                         fill="currentColor"
@@ -169,7 +186,7 @@ const DeleteIcon = ({ focus, board, dispatch }: DeleteProps) => {
                     />
                 </svg>
             </span>
-            <span className="text">Delete</span>
+            <span className={styles.toolLabel}>Delete</span>
         </span>
     )
 }
@@ -186,12 +203,12 @@ const DuplicateIcon = ({ focus, board, dispatch, crdtStore }: DuplicateProps) =>
     const duplicateItems = () => dispatchDuplication(focus, board.get(), dispatch, crdtStore)
     return (
         <span
-            className="tool duplicate"
+            className={cx(styles.tool, styles.duplicate)}
             title="Clone selected item(s)"
             onMouseDown={duplicateItems}
             onTouchStart={duplicateItems}
         >
-            <span className={L.view(enabled, (e) => (e ? "icon" : "icon disabled"))}>
+            <span className={L.view(enabled, (e) => cx("icon", styles.toolIcon, !e && "disabled"))}>
                 <svg viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <title>Make a copy</title>
                     <rect
@@ -213,7 +230,7 @@ const DuplicateIcon = ({ focus, board, dispatch, crdtStore }: DuplicateProps) =>
                     />
                 </svg>
             </span>
-            <span className="text">Clone</span>
+            <span className={styles.toolLabel}>Clone</span>
         </span>
     )
 }

@@ -4,6 +4,8 @@ import { UserCursorPosition, UserSessionInfo } from "../../../common/src/domain"
 import { CursorsStore } from "../store/cursors-store"
 import { Rect } from "../../../common/src/geometry"
 import _ from "lodash"
+import { cx } from "../components/cx"
+import styles from "./CursorsView.module.css"
 
 export const CursorsView = ({
     sessions,
@@ -45,7 +47,7 @@ export const CursorsView = ({
                     ),
                     changes.pipe(L.map(() => false)),
                 ).pipe(L.toProperty(false, scope))
-                const className = L.view(stale, (s) => (s ? "cursor stale" : "cursor"))
+                const className = L.view(stale, (s) => cx(styles.cursor, s && styles.stale))
                 const style = L.view(pos, transition, viewRect, (p, t, vr) => {
                     const x = _.clamp(p.x, vr.x, vr.x + vr.width - 1)
                     const y = _.clamp(p.y, vr.y, vr.y + vr.height - 1)
@@ -65,10 +67,10 @@ export const CursorsView = ({
 
                 return (
                     <span className={className} style={style}>
-                        <span className="arrow" />
-                        <span className="userInfo">
+                        <span className={styles.arrow} />
+                        <span className={styles.userInfo}>
                             {L.view(userInfo, "picture")}
-                            <span className="text">{L.view(userInfo, "name")}</span>
+                            <span className={styles.name}>{L.view(userInfo, "name")}</span>
                         </span>
                     </span>
                 )

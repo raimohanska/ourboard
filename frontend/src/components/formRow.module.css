@@ -1,0 +1,40 @@
+.row {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 0.3rem;
+
+    > input {
+        flex: 1;
+    }
+
+    > button {
+        margin-left: 1rem;
+    }
+
+    [data-touch="true"] form & {
+        flex-direction: column;
+        align-items: flex-start;
+
+        > input {
+            width: 100%;
+            font-size: 1.2em;
+            margin: 0;
+        }
+
+        > button {
+            font-size: 1.2em;
+            margin: 0.5em 0 0;
+            height: 1.8em;
+            transition: all 0.3s;
+
+            &:disabled {
+                margin-top: 0;
+                padding-block: 0;
+                height: 0;
+                opacity: 0;
+            }
+        }
+    }
+}

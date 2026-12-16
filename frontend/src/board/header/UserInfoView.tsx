@@ -5,6 +5,8 @@ import { UserIcon } from "../../components/Icons"
 import { Dispatch } from "../../store/board-store"
 import { UserSessionState } from "../../store/user-session-store"
 import { UserInfoModal } from "./UserInfoModal"
+import { cx } from "../../components/cx"
+import styles from "./UserInfoView.module.css"
 
 export const UserInfoView = ({
     state,
@@ -45,10 +47,15 @@ export const UserInfoView = ({
             className={L.view(
                 state,
                 (s) => s.status,
-                (s) => `user-info ${s}`,
+                (s) =>
+                    cx(
+                        styles.userInfo,
+                        s === "logging-in-server" && styles.loggingIn,
+                        s === "logged-in" && styles.loggedIn,
+                    ),
             )}
         >
-            <span className="icon" onClick={showDialog}>
+            <span className={cx("icon", styles.avatar)} data-test="user-info-button" onClick={showDialog}>
                 {L.view(pictureURL, (p) => (p ? <img src={p} /> : <UserIcon />))}
             </span>
         </span>

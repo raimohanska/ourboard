@@ -1,4 +1,4 @@
-import { h } from "harmaja"
+import { Fragment, h } from "harmaja"
 import * as L from "lonna"
 import { AccessLevel, Board, canWrite, Item, Note } from "../../../../common/src/domain"
 import { BoardStore, Dispatch } from "../../store/board-store"
@@ -13,6 +13,9 @@ import { BackToAllBoardsLink } from "./BackToAllBoardsLink"
 import { MainToolBar } from "./MainToolBar"
 import { MiniMapView } from "./MiniMapView"
 import { UndoRedo } from "./UndoRedo"
+import { cx } from "../../components/cx"
+import toolbar from "./toolbar.module.css"
+import styles from "./BoardToolLayer.module.css"
 
 export const BoardToolLayer = ({
     boardStore,
@@ -47,44 +50,57 @@ export const BoardToolLayer = ({
     const boardState = boardStore.state
     const boardAccessStatus = L.view(boardState, (s) => s.status)
     const tool = toolController.tool
+    const toolsEnabled = L.view(boardAccessStatus, (s) => s === "online" || s === "offline")
 
     return (
-        <div className={L.view(accessLevel, (l) => "tool-layer " + (canWrite(l) ? "" : " read-only"))}>
+        <div className={styles.layer}>
             <BoardViewMessage {...{ boardAccessStatus, sessionState }} />
 
-            <div className="navigation-toolbar">
+            <div className={cx(toolbar.toolbar, styles.navigationToolbar)}>
                 <BackToAllBoardsLink />
             </div>
-            <MainToolBar
-                {...{
-                    board,
-                    containerElement,
-                    coordinateHelper,
-                    dispatch,
-                    focus,
-                    latestNote,
-                    onAdd,
-                    onTouchMoveStart: touchMoveStart.push,
-                    toolController,
-                    boardStore,
-                }}
-            />
-            <div className="undo-redo-toolbar board-tool">
-                <UndoRedo {...{ dispatch, boardStore }} />
-            </div>
+            {L.view(accessLevel, canWrite, (writable) =>
+                writable ? (
+                    <>
+                        <MainToolBar
+                            {...{
+                                board,
+                                containerElement,
+                                coordinateHelper,
+                                dispatch,
+                                focus,
+                                latestNote,
+                                onAdd,
+                                onTouchMoveStart: touchMoveStart.push,
+                                toolController,
+                                boardStore,
+                                enabled: toolsEnabled,
+                            }}
+                        />
+                        <div
+                            className={L.view(toolsEnabled, (e) =>
+                                cx(toolbar.toolbar, styles.undoRedoToolbar, !e && styles.disabled),
+                            )}
+                        >
+                            <UndoRedo {...{ dispatch, boardStore }} />
+                        </div>
+                    </>
+                ) : null,
+            )}
             <MiniMapView
                 board={board}
                 viewRect={viewRect}
                 increaseZoom={increaseZoom}
                 decreaseZoom={decreaseZoom}
                 resetZoom={resetZoom}
+                zoomEnabled={toolsEnabled}
             />
 
             {L.view(focus, (f) => {
                 if (f.status !== "adding") return null
                 if (IS_TOUCHSCREEN) {
                     return (
-                        <span className="tool-instruction">
+                        <span className={styles.toolInstruction}>
                             {"Click on the board to place new item"}
                             {f.element}
                         </span>
@@ -97,7 +113,7 @@ export const BoardToolLayer = ({
                         pointerEvents: "none",
                     }))
                     return (
-                        <span className="mouse-cursor-message adding-item" style={style}>
+                        <span className={styles.addingItem} style={style}>
                             {f.element}
                         </span>
                     )
@@ -111,7 +127,7 @@ export const BoardToolLayer = ({
                         ? "Finish by clicking on target"
                         : "Click on an item or location to make a connection"
                 if (IS_TOUCHSCREEN) {
-                    return <span className="tool-instruction">{text}</span>
+                    return <span className={styles.toolInstruction}>{text}</span>
                 } else {
                     const style = L.view(coordinateHelper.currentBoardViewPortCoordinates, (p) => ({
                         position: "absolute",
@@ -121,11 +137,7 @@ export const BoardToolLayer = ({
                         pointerEvents: "none",
                         color: "#000000aa",
                     }))
-                    return (
-                        <span className="mouse-cursor-message" style={style}>
-                            {text}
-                        </span>
-                    )
+                    return <span style={style}>{text}</span>
                 }
             })}
         </div>

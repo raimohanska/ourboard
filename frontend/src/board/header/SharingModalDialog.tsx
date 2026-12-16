@@ -4,6 +4,7 @@ import { Board, checkBoardAccess } from "../../../../common/src/domain"
 import { BoardAccessPolicyEditor } from "../../components/BoardAccessPolicyEditor"
 import { Dispatch, sessionState2UserInfo } from "../../store/board-store"
 import { UserSessionState } from "../../store/user-session-store"
+import styles from "./SharingModalDialog.module.css"
 
 export const SharingModalDialog = ({
     board,
@@ -36,10 +37,10 @@ export const SharingModalDialog = ({
     )
 
     return (
-        <span className="sharing">
+        <span className={styles.sharing}>
             <h2>Sharing</h2>
             <button onClick={copyToClipboard}>Copy board link</button>
-            {L.view(copied, (c) => (c ? <span className="copied">Copied to clipboard.</span> : null))}
+            {L.view(copied, (c) => (c ? <span className={styles.copied}>Copied to clipboard.</span> : null))}
             {L.view(sessionState, adminAccess, (s, admin) =>
                 s.status === "logged-in" && admin ? (
                     <>

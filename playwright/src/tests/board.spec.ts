@@ -217,7 +217,7 @@ test.describe("Basic board functionality", () => {
         const textArea = await board.createText(100, 200, "Initial text")
         await board.selectItems(textArea)
         await board.dragSelectionBottomCorner(600, 600)
-        const item = board.board.locator(".text").first()
+        const item = board.board.getByTestId("item-text").first()
         await board.changeItemText(item, "New chapter in life\n")
 
         await test.step("Change text", async () => {

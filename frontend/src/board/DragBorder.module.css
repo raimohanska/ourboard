@@ -1,0 +1,49 @@
+.edge {
+    background: transparent;
+    cursor: grab;
+    position: absolute;
+}
+
+.left {
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: var(--drag-edge-width);
+
+    &:hover {
+        background: linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0%, transparent 100%);
+    }
+}
+
+.right {
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: var(--drag-edge-width);
+
+    &:hover {
+        background: linear-gradient(270deg, rgba(0, 0, 0, 0.1) 0%, transparent 100%);
+    }
+}
+
+.top {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--drag-edge-width);
+
+    &:hover {
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, transparent 100%);
+    }
+}
+
+.bottom {
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--drag-edge-width);
+
+    &:hover {
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0%, transparent 100%);
+    }
+}

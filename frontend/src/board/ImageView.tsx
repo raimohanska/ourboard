@@ -9,6 +9,8 @@ import { itemDragToMove } from "./item-dragmove"
 import { itemSelectionHandler } from "./item-selection"
 import { ToolController } from "./tool-selection"
 import { itemZIndex } from "./zIndices"
+import itemStyles from "./item.module.css"
+import styles from "./ImageView.module.css"
 
 export const ImageView = ({
     id,
@@ -33,7 +35,7 @@ export const ImageView = ({
     dispatch: Dispatch
     assets: AssetStore
 }) => {
-    const { onClick, onTouchStart } = itemSelectionHandler(
+    const { onClick, onTouchStart, selected } = itemSelectionHandler(
         id,
         "image",
         focus,
@@ -45,7 +47,10 @@ export const ImageView = ({
     )
     return (
         <span
-            className="image"
+            className={itemStyles.item}
+            data-test="item-image"
+            data-selected={selected}
+            data-locked={isLocked}
             onClick={onClick}
             onTouchStart={onTouchStart}
             ref={itemDragToMove(id, board, focus, toolController, coordinateHelper, latestConnection, dispatch, false)}
@@ -62,8 +67,12 @@ export const ImageView = ({
                 }),
             )}
         >
-            <img loading="lazy" src={L.view(image, (i) => assets.getAsset(i.assetId, i.src))} />
-            {L.view(isLocked, (l) => l && <span className="lock">🔒</span>)}
+            <img
+                className={styles.image}
+                loading="lazy"
+                src={L.view(image, (i) => assets.getAsset(i.assetId, i.src))}
+            />
+            {L.view(isLocked, (l) => l && <span>🔒</span>)}
         </span>
     )
 }
