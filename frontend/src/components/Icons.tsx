@@ -1,6 +1,4 @@
-import { h } from "harmaja"
 import { Color } from "../../../common/src/domain"
-import * as L from "lonna"
 import { black, disabledColor } from "../components/UIColors"
 
 export const ZoomInIcon = () => (
@@ -95,7 +93,7 @@ export const ShapeDiamondIcon = (color: Color, fill?: Color) => (
     </svg>
 )
 
-const enabledColor = (enabled: L.Property<boolean>) => L.view(enabled, (c) => (c ? black : disabledColor))
+const enabledColor = (enabled: boolean) => (enabled ? black : disabledColor)
 
 export const IncreaseFontSizeIcon = () => (
     <svg viewBox="0 -3 25 21" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -115,7 +113,7 @@ export const DecreaseFontSizeIcon = () => (
     </svg>
 )
 
-export const UndoIcon = ({ enabled }: { enabled: L.Property<boolean> }) => {
+export const UndoIcon = ({ enabled }: { enabled: boolean }) => {
     const undoColor = enabledColor(enabled)
     return (
         <svg width="100%" viewBox="0 0 36 30" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -136,8 +134,8 @@ export const UndoIcon = ({ enabled }: { enabled: L.Property<boolean> }) => {
     )
 }
 
-export const RedoIcon = ({ enabled }: { enabled: L.Property<boolean> }) => {
-    const redoColor = L.view(enabled, (c) => (c ? black : disabledColor))
+export const RedoIcon = ({ enabled }: { enabled: boolean }) => {
+    const redoColor = enabledColor(enabled)
     return (
         <svg width="100%" viewBox="0 0 35 29" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path

@@ -1,7 +1,8 @@
 import * as L from "lonna"
-import { componentScope, h } from "harmaja"
+import { TargetedEvent } from "preact"
 import { isURL, sanitizeHTML, createLinkHTML } from "./sanitizeHTML"
 import { IS_TOUCHSCREEN } from "../board/touchScreen"
+import { useElementRef, useOnce, useProperty, useScope } from "./hooks"
 import styles from "./HTMLEditableSpan.module.css"
 
 export type EditableSpanProps = {
@@ -19,10 +20,11 @@ function clearSelection() {
 }
 
 export const HTMLEditableSpan = (props: EditableSpanProps) => {
-    let { value, editingThis, editable } = props
-    const editableElement = L.atom<HTMLSpanElement | null>(null)
-    editingThis.pipe(L.changes).forEach((editing) => {
-        if (editing) {
+    const { value, editingThis, editable } = props
+    const scope = useScope()
+    const editableElement = useOnce(() => {
+        const editableElement = L.atom<HTMLSpanElement | null>(null)
+        function startEditing() {
             setTimeout(() => {
                 const el = editableElement.get()
                 if (!el) return
@@ -32,30 +34,43 @@ export const HTMLEditableSpan = (props: EditableSpanProps) => {
                     document.execCommand("selectAll", false)
                 }
             }, 1)
-        } else {
-            clearSelection()
         }
-    })
+        // A new item is already being edited when it first renders
+        if (editingThis.get()) startEditing()
+        editingThis.pipe(L.changes, L.applyScope(scope)).forEach((editing) => {
+            if (editing) {
+                startEditing()
+            } else {
+                clearSelection()
+            }
+        })
 
-    const updateContent = () => {
-        const e = editableElement.get()
-        if (!e) return
-        e.innerHTML = sanitizeHTML(value.get(), true)
-    }
-
-    L.combine(value.pipe(L.applyScope(componentScope())), editableElement, (v, e) => ({ v, e })).forEach(({ v, e }) => {
-        if (!e) return
-        if (e.innerHTML !== v) {
-            updateContent()
+        // The content is kept in the DOM rather than rendered, so that rendering doesn't interfere with editing.
+        const updateContent = () => {
+            const e = editableElement.get()
+            if (!e) return
+            e.innerHTML = sanitizeHTML(value.get(), true)
         }
+
+        L.combine(value.pipe(L.applyScope(scope)), editableElement, (v, e) => ({ v, e })).forEach(({ v, e }) => {
+            if (!e) return
+            if (e.innerHTML !== v) {
+                updateContent()
+            }
+        })
+        editingThis
+            .pipe(
+                L.changes,
+                L.filter((e) => !e),
+                L.applyScope(scope),
+            )
+            .forEach(updateContent)
+        return editableElement
     })
-    editingThis
-        .pipe(
-            L.changes,
-            L.filter((e) => !e),
-            L.applyScope(componentScope()),
-        )
-        .forEach(updateContent)
+    const isEmpty = useProperty(value) === ""
+    const editing = useProperty(editingThis)
+    const editableRef = useElementRef(editableElement)
+    const canEdit = useProperty(editable)
 
     const onBlur = () => {
         // In Safari, Chrome, some spaces end up being non-breaking spaces in case of pasting content
@@ -67,11 +82,11 @@ export const HTMLEditableSpan = (props: EditableSpanProps) => {
             value.set(fixed)
         }
     }
-    const onKeyPress = (e: JSX.KeyboardEvent) => {
+    const onKeyPress = (e: KeyboardEvent) => {
         e.stopPropagation() // To prevent propagating to higher handlers which, for instance prevent defaults for backspace
     }
 
-    const onKeyDown = (e: JSX.KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
         if (e.ctrlKey || e.metaKey) {
             if (e.key === "b") {
                 document.execCommand("bold", false)
@@ -88,20 +103,20 @@ export const HTMLEditableSpan = (props: EditableSpanProps) => {
         e.stopPropagation() // To prevent propagating to higher handlers which, for instance prevent defaults for backspace
     }
     const onKeyUp = onKeyPress
-    const onInput = (e: JSX.InputEvent<HTMLSpanElement>) => {
+    const onInput = (e: TargetedEvent<HTMLSpanElement>) => {
         value.set(e.currentTarget.innerHTML)
     }
-    const onPaste = (e: JSX.ClipboardEvent<HTMLSpanElement>) => {
+    const onPaste = (e: ClipboardEvent) => {
         e.preventDefault()
         // Paste as plain text, remove formatting.
-        var htmlText = e.clipboardData.getData("text/html") || e.clipboardData.getData("text/plain")
+        var htmlText = e.clipboardData?.getData("text/html") || e.clipboardData?.getData("text/plain") || ""
         const sanitized = isURL(htmlText)
             ? createLinkHTML(htmlText, window.getSelection()?.toString() || undefined)
             : sanitizeHTML(htmlText)
         document.execCommand("insertHTML", false, sanitized)
     }
 
-    const onTouch = (e: JSX.TouchEvent) => {
+    const onTouch = (e: TouchEvent) => {
         if (!editingThis.get()) {
             editingThis.set(true)
         }
@@ -113,9 +128,9 @@ export const HTMLEditableSpan = (props: EditableSpanProps) => {
             <span
                 className={styles.editable}
                 onBlur={onBlur}
-                contentEditable={L.and(editingThis, editable)}
-                style={L.view(value, (v) => (v ? {} : { display: "inline-block", minWidth: "1em", minHeight: "1em" }))}
-                ref={editableElement.set}
+                contentEditable={editing && canEdit}
+                style={isEmpty ? { display: "inline-block", minWidth: "1em", minHeight: "1em" } : {}}
+                ref={editableRef}
                 onKeyPress={onKeyPress}
                 onKeyUp={onKeyUp}
                 onKeyDown={onKeyDown}
@@ -124,7 +139,7 @@ export const HTMLEditableSpan = (props: EditableSpanProps) => {
                 onTouchStart={onTouch}
                 onTouchEnd={onTouch}
                 onTouchCancel={onTouch}
-                onDoubleClick={(e) => {
+                onDblClick={(e) => {
                     e.stopPropagation()
                     e.preventDefault()
                     editingThis.set(true)

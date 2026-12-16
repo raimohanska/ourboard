@@ -4,8 +4,8 @@ import { Dispatch } from "../store/board-store"
 import { BoardFocus, getSelectedConnectionIds, getSelectedItemIds } from "./board-focus"
 import { installKeyboardShortcut, plainKey } from "./keyboard-shortcuts"
 
-export function itemDeleteHandler(boardId: Id, dispatch: Dispatch, focus: L.Property<BoardFocus>) {
-    installKeyboardShortcut(plainKey("Delete", "Backspace"), () => {
+export function itemDeleteHandler(scope: L.Scope, boardId: Id, dispatch: Dispatch, focus: L.Property<BoardFocus>) {
+    installKeyboardShortcut(scope, plainKey("Delete", "Backspace"), () => {
         const f = focus.get()
         dispatchDeletion(boardId, f, dispatch)
     })

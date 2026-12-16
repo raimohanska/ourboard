@@ -1,6 +1,7 @@
 import { Page, expect, test } from "@playwright/test"
 import { sleep } from "../../../common/src/sleep"
-import { navigateToBoard } from "../pages/BoardPage"
+import { BoardPage, navigateToBoard } from "../pages/BoardPage"
+import { navigateToDashboard } from "../pages/DashboardPage"
 
 async function loginAsTester(page: Page) {
     await test.step("Login as tester", async () => {
@@ -14,10 +15,45 @@ async function logout(page: Page) {
     })
 }
 
-// TODO: test creating accessPolicy through UI
 // TODO: test changing accessPolicy through UI
 
 test.describe("Board access policy", () => {
+    test("Create restricted board using UI", async ({ page, browser }) => {
+        await loginAsTester(page)
+        await navigateToDashboard(page, browser)
+
+        await test.step("Restrict access to a domain", async () => {
+            await page.getByPlaceholder("Enter board name").fill("UI restricted board")
+            await page.getByText("Restrict access to specific domains / email addresses").click()
+            for (const domain of ["example.com", "removed.com"]) {
+                await page.getByPlaceholder("Enter email or domain").fill(domain)
+                await page.getByRole("button", { name: "Add" }).click()
+            }
+            await page
+                .getByText("Allowing everyone with an email address ending in removed.com")
+                .locator("..")
+                .getByRole("button", { name: "Remove" })
+                .click()
+            await expect(page.getByText(/^Allowing/)).toHaveText([
+                "Allowing everyone with an email address ending in example.com",
+                "Allowing user ourboardtester@test.com (admin)",
+            ])
+        })
+
+        const board = await test.step("Create board", async () => {
+            await page.getByRole("button", { name: "Create" }).click()
+            const board = BoardPage(page, browser)
+            await board.assertBoardName("UI restricted board")
+            return board
+        })
+
+        await test.step("Verify restricted access", async () => {
+            await logout(page)
+            await page.reload()
+            await board.assertStatusMessage("This board is for authorized users only. Click here to sign in.")
+        })
+    })
+
     test("Create board with accessPolicy using API", async ({ page, browser }) => {
         await test.step("With empty accessPolicy", async () => {
             const board = await test.step("Create board and navigate", async () => {

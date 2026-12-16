@@ -1,4 +1,3 @@
-import { componentScope } from "harmaja"
 import * as _ from "lodash"
 import * as L from "lonna"
 import { connectionRect } from "../../../common/src/connection-utils"
@@ -19,6 +18,7 @@ export type DragAction =
     | { action: "connect" | "line"; startPos: Point }
 
 export function boardDragHandler({
+    scope,
     boardElem,
     coordinateHelper,
     latestConnection,
@@ -27,6 +27,7 @@ export function boardDragHandler({
     focus,
     dispatch,
 }: {
+    scope: L.Scope
     boardElem: L.Property<HTMLElement | null>
     coordinateHelper: BoardCoordinateHelper
     latestConnection: L.Property<Connection | null>
@@ -181,7 +182,7 @@ export function boardDragHandler({
                 if (!rect || dragAction.action !== "select") return null
                 return rect
             }),
-            L.skipDuplicates<Rect | null>(_.isEqual, componentScope()),
+            L.skipDuplicates<Rect | null>(_.isEqual, scope),
         ),
     }
 }

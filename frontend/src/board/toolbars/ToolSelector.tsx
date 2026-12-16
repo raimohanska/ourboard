@@ -1,11 +1,12 @@
-import { Fragment, h, HarmajaChild } from "harmaja"
 import { capitalize } from "lodash"
 import * as L from "lonna"
+import { ComponentChild } from "preact"
 import { Color } from "../../../../common/src/domain"
 import { black } from "../../components/UIColors"
 import { Tool, ToolController } from "../tool-selection"
 import { IS_TOUCHSCREEN } from "../touchScreen"
 import { cx } from "../../components/cx"
+import { useProperty } from "../../components/hooks"
 import styles from "./MainToolBar.module.css"
 
 export const ToolSelector = ({ toolController }: { toolController: ToolController }) => {
@@ -101,19 +102,18 @@ const ToolIcon = ({
     name: Tool
     tooltip: string
     currentTool: L.Atom<Tool>
-    svg: (c: Color) => HarmajaChild
+    svg: (c: Color) => ComponentChild
 }) => {
     const selectTool = () => currentTool.set(name)
+    const active = useProperty(currentTool) === name
     return (
         <span
-            className={L.view(currentTool, (s) =>
-                cx(styles.tool, s === name && styles.active, name === "line" && styles.line),
-            )}
+            className={cx(styles.tool, active && styles.active, name === "line" && styles.line)}
             title={tooltip}
             onClick={selectTool}
             onTouchStart={selectTool}
         >
-            <span className={cx("icon", styles.toolIcon)}>{L.view(currentTool, () => svg(black))}</span>
+            <span className={cx("icon", styles.toolIcon)}>{svg(black)}</span>
             <span className={styles.toolLabel}>{capitalize(name)}</span>
         </span>
     )

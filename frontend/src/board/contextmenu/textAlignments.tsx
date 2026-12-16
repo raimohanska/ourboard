@@ -1,5 +1,4 @@
-import { HarmajaOutput, h } from "harmaja"
-import * as L from "lonna"
+import { ComponentChildren } from "preact"
 import {
     Color,
     HorizontalAlign,
@@ -27,69 +26,63 @@ import { canChangeTextAlign } from "../board-permissions"
 import styles from "./ContextMenuView.module.css"
 
 export function textAlignmentsMenu({ board, focusedItems, dispatch }: SubmenuProps) {
-    const textItems = L.view(focusedItems, (items) => items.items.filter(isTextItem))
-    const allText = L.view(focusedItems, textItems, (f, t) => f.items.length > 0 && t.length === f.items.length)
+    const textItems = focusedItems.items.filter(isTextItem)
+    const allText = focusedItems.items.length > 0 && textItems.length === focusedItems.items.length
+    if (!allText) return []
 
-    const currentHAlign = L.view(focusedItems, (f) => {
-        return getIfSame(f.items, (item) => (isTextItem(item) ? getHorizontalAlign(getAlign(item)) : null), "left")
-    })
-
-    const currentVAlign = L.view(focusedItems, (f) => {
-        return getIfSame(f.items, (item) => (isTextItem(item) ? getVerticalAlign(getAlign(item)) : null), "top")
-    })
+    const ha = getIfSame(
+        focusedItems.items,
+        (item) => (isTextItem(item) ? getHorizontalAlign(getAlign(item)) : null),
+        "left",
+    )
+    const va = getIfSame(
+        focusedItems.items,
+        (item) => (isTextItem(item) ? getVerticalAlign(getAlign(item)) : null),
+        "top",
+    )
 
     function setAlign(modifyAlign: (i: TextItem) => ItemUpdate<TextItem>) {
-        focusedItems.get()
-        const b = board.get()
-        const updated = focusedItems
-            .get()
-            .items.filter(isTextItem)
-            .map((i) => modifyAlign(i))
-        dispatch({ action: "item.update", boardId: b.id, items: updated })
+        const updated = textItems.map((i) => modifyAlign(i))
+        dispatch({ action: "item.update", boardId: board.get().id, items: updated })
     }
 
-    const enabled = L.view(textItems, (items) => items.some(canChangeTextAlign))
+    const enabled = textItems.some(canChangeTextAlign)
+    const className = enabled ? "icon" : "icon disabled"
 
-    const className = enabled.pipe(L.map((e) => (e ? "icon" : "icon disabled")))
-
-    return L.view(allText, currentHAlign, currentVAlign, (all, ha, va) => {
-        return !all
-            ? []
-            : [
-                  <div className={styles.group}>
-                      <span
-                          className={className}
-                          onClick={() => {
-                              const hAlign: HorizontalAlign = hAligns[(hAligns.indexOf(ha) + 1) % hAligns.length]
-                              setAlign((i) => setHorizontalAlign(i, hAlign))
-                          }}
-                          title="Horizontal align"
-                      >
-                          {enabled.pipe(L.map((e) => horizontalIcons[ha](e ? black : disabledColor)))}
-                      </span>
-                  </div>,
-                  <div className={styles.group}>
-                      <span
-                          className={className}
-                          onClick={() => {
-                              const vAlign: VerticalAlign = vAligns[(vAligns.indexOf(va) + 1) % vAligns.length]
-                              setAlign((i) => setVerticalAlign(i, vAlign))
-                          }}
-                          title="Vertical align"
-                      >
-                          {enabled.pipe(L.map((e) => verticalIcons[va](e ? black : disabledColor)))}
-                      </span>
-                  </div>,
-              ]
-    })
+    return [
+        <div className={styles.group}>
+            <span
+                className={className}
+                onClick={() => {
+                    const hAlign: HorizontalAlign = hAligns[(hAligns.indexOf(ha) + 1) % hAligns.length]
+                    setAlign((i) => setHorizontalAlign(i, hAlign))
+                }}
+                title="Horizontal align"
+            >
+                {horizontalIcons[ha](enabled ? black : disabledColor)}
+            </span>
+        </div>,
+        <div className={styles.group}>
+            <span
+                className={className}
+                onClick={() => {
+                    const vAlign: VerticalAlign = vAligns[(vAligns.indexOf(va) + 1) % vAligns.length]
+                    setAlign((i) => setVerticalAlign(i, vAlign))
+                }}
+                title="Vertical align"
+            >
+                {verticalIcons[va](enabled ? black : disabledColor)}
+            </span>
+        </div>,
+    ]
 }
 
-const horizontalIcons: Record<HorizontalAlign, (color: Color) => HarmajaOutput> = {
+const horizontalIcons: Record<HorizontalAlign, (color: Color) => ComponentChildren> = {
     left: () => <TextAlignHorizontalLeftIcon />,
     center: () => <TextAlignHorizontalCenterIcon />,
     right: () => <TextAlignHorizontalRightIcon />,
 }
-const verticalIcons: Record<VerticalAlign, (color: Color) => HarmajaOutput> = {
+const verticalIcons: Record<VerticalAlign, (color: Color) => ComponentChildren> = {
     top: () => <TextAlignVerticalTopIcon />,
     middle: () => <TextAlignVerticalMiddleIcon />,
     bottom: () => <TextAlignVerticalBottomIcon />,

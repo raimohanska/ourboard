@@ -1,6 +1,4 @@
-import { h } from "harmaja"
 import _ from "lodash"
-import * as L from "lonna"
 import { Item } from "../../../../common/src/domain"
 import {
     AlignHorizontalCenterIcon,
@@ -25,29 +23,31 @@ const createSubMenuByAxis = (axis: Axis) => (props: SubmenuProps) => {
     )
 }
 
-export function alignmentsMenu(axis: Axis, props: SubmenuProps) {
-    const hasItemsToAlign = L.view(props.focusedItems, (items) => items.items.length > 1)
-    const hasItemsToDistribute = L.view(props.focusedItems, (items) => items.items.length > 2)
-    const createSubmenu = createSubMenuByAxis(axis)
-    const enabled = L.view(props.focusedItems, (items) => items.items.some(canMove))
+// Created once, so that clicking the menu item again can tell that its submenu is open.
+const submenus = { x: createSubMenuByAxis("x"), y: createSubMenuByAxis("y") }
 
-    return L.combine(hasItemsToAlign, hasItemsToDistribute, (hasItemsToAlign, hasItemsToDistribute) => {
-        return !hasItemsToAlign && !hasItemsToDistribute
-            ? []
-            : [
-                  <div className={styles.group}>
-                      {hasItemsToAlign && (
-                          <span
-                              className={L.view(enabled, (e) => (e ? "icon" : "icon disabled"))}
-                              onClick={() => props.submenu.modify((v) => (v === createSubmenu ? null : createSubmenu))}
-                              title={axis === "x" ? "Align left" : "Align top"}
-                          >
-                              {axis === "x" ? <AlignHorizontalLeftIcon /> : <AlignVerticalTopIcon />}
-                          </span>
-                      )}
-                  </div>,
-              ]
-    })
+export function alignmentsMenu(axis: Axis, props: SubmenuProps) {
+    const items = props.focusedItems.items
+    const hasItemsToAlign = items.length > 1
+    const hasItemsToDistribute = items.length > 2
+    const createSubmenu = submenus[axis]
+    const enabled = items.some(canMove)
+
+    return !hasItemsToAlign && !hasItemsToDistribute
+        ? []
+        : [
+              <div className={styles.group}>
+                  {hasItemsToAlign && (
+                      <span
+                          className={enabled ? "icon" : "icon disabled"}
+                          onClick={() => props.submenu.modify((v) => (v === createSubmenu ? null : createSubmenu))}
+                          title={axis === "x" ? "Align left" : "Align top"}
+                      >
+                          {axis === "x" ? <AlignHorizontalLeftIcon /> : <AlignVerticalTopIcon />}
+                      </span>
+                  )}
+              </div>,
+          ]
 }
 
 type Axis = "x" | "y"
@@ -73,15 +73,15 @@ function moveFocusedItems(
 ) {
     const b = board.get()
 
-    const itemsToMove = focusedItems.get().items
+    const itemsToMove = focusedItems.items
     const min = _.min(itemsToMove.map((i) => i[axis])) || 0
     const max = _.max(itemsToMove.map((i) => i[axis] + getItemSize(i, axis))) || 0
     const totalSumOfSizes = _.sum(itemsToMove.map((i) => getItemSize(i, axis), 0))
 
     let sumOfPreviousSizes = 0
-    const updatedItems = focusedItems
-        .get()
-        .items.sort((item1, item2) => item1[axis] - item2[axis])
+    const updatedItems = itemsToMove
+        .slice()
+        .sort((item1, item2) => item1[axis] - item2[axis])
         .map((item, index) => {
             const newItem = {
                 id: item.id,
@@ -103,8 +103,8 @@ function moveFocusedItems(
 }
 
 export function alignmentsSubMenu(axis: Axis, props: SubmenuProps) {
-    const hasItemsToAlign = L.view(props.focusedItems, (items) => items.items.length > 1)
-    const hasItemsToDistribute = L.view(props.focusedItems, (items) => items.items.length > 2)
+    const hasItemsToAlign = props.focusedItems.items.length > 1
+    const hasItemsToDistribute = props.focusedItems.items.length > 2
 
     const getMinCoordinate: GetCoordinate = (_, min) => min
 
@@ -125,94 +125,92 @@ export function alignmentsSubMenu(axis: Axis, props: SubmenuProps) {
         const spaceBetweenItems = (max - min - totalSumOfSizes) / (numberOfItems - 1)
         return min + sumOfPreviousSizes + index * spaceBetweenItems
     }
-    return L.combine(hasItemsToAlign, hasItemsToDistribute, (hasItemsToAlign, hasItemsToDistribute) => {
-        return !hasItemsToAlign
-            ? []
-            : axis === "x"
-              ? [
-                    <div className={styles.group}>
-                        {hasItemsToAlign && (
-                            <span
-                                className="icon"
-                                onClick={() => moveFocusedItems("x", getMinCoordinate, props)}
-                                title="Align left"
-                            >
-                                <AlignHorizontalLeftIcon />
-                            </span>
-                        )}
+    return !hasItemsToAlign
+        ? []
+        : axis === "x"
+          ? [
+                <div className={styles.group}>
+                    {hasItemsToAlign && (
+                        <span
+                            className="icon"
+                            onClick={() => moveFocusedItems("x", getMinCoordinate, props)}
+                            title="Align left"
+                        >
+                            <AlignHorizontalLeftIcon />
+                        </span>
+                    )}
 
-                        {hasItemsToAlign && (
-                            <span
-                                className="icon"
-                                onClick={() => moveFocusedItems("x", getCenterCoordinate, props)}
-                                title="Align center"
-                            >
-                                <AlignHorizontalCenterIcon />
-                            </span>
-                        )}
+                    {hasItemsToAlign && (
+                        <span
+                            className="icon"
+                            onClick={() => moveFocusedItems("x", getCenterCoordinate, props)}
+                            title="Align center"
+                        >
+                            <AlignHorizontalCenterIcon />
+                        </span>
+                    )}
 
-                        {hasItemsToAlign && (
-                            <span
-                                className="icon"
-                                onClick={() => moveFocusedItems("x", getMaxCoordinate, props)}
-                                title="Align right"
-                            >
-                                <AlignHorizontalRightIcon />
-                            </span>
-                        )}
+                    {hasItemsToAlign && (
+                        <span
+                            className="icon"
+                            onClick={() => moveFocusedItems("x", getMaxCoordinate, props)}
+                            title="Align right"
+                        >
+                            <AlignHorizontalRightIcon />
+                        </span>
+                    )}
 
-                        {hasItemsToDistribute && (
-                            <span
-                                className="icon"
-                                title="Distribute evenly"
-                                onClick={() => moveFocusedItems("x", getDistributedCoordinate, props)}
-                            >
-                                <HorizontalDistributeIcon />
-                            </span>
-                        )}
-                    </div>,
-                ]
-              : [
-                    <div className={styles.group}>
-                        {hasItemsToAlign && (
-                            <span
-                                className="icon"
-                                title="Align top"
-                                onClick={() => moveFocusedItems("y", getMinCoordinate, props)}
-                            >
-                                <AlignVerticalTopIcon />
-                            </span>
-                        )}
+                    {hasItemsToDistribute && (
+                        <span
+                            className="icon"
+                            title="Distribute evenly"
+                            onClick={() => moveFocusedItems("x", getDistributedCoordinate, props)}
+                        >
+                            <HorizontalDistributeIcon />
+                        </span>
+                    )}
+                </div>,
+            ]
+          : [
+                <div className={styles.group}>
+                    {hasItemsToAlign && (
+                        <span
+                            className="icon"
+                            title="Align top"
+                            onClick={() => moveFocusedItems("y", getMinCoordinate, props)}
+                        >
+                            <AlignVerticalTopIcon />
+                        </span>
+                    )}
 
-                        {hasItemsToAlign && (
-                            <span
-                                className="icon"
-                                title="Align middle"
-                                onClick={() => moveFocusedItems("y", getCenterCoordinate, props)}
-                            >
-                                <AlignVerticalCenterIcon />
-                            </span>
-                        )}
+                    {hasItemsToAlign && (
+                        <span
+                            className="icon"
+                            title="Align middle"
+                            onClick={() => moveFocusedItems("y", getCenterCoordinate, props)}
+                        >
+                            <AlignVerticalCenterIcon />
+                        </span>
+                    )}
 
-                        {hasItemsToAlign && (
-                            <span
-                                className="icon"
-                                title="Align bottom"
-                                onClick={() => moveFocusedItems("y", getMaxCoordinate, props)}
-                            >
-                                <AlignVerticalBottomIcon />
-                            </span>
-                        )}
-                        {hasItemsToDistribute && (
-                            <span
-                                className="icon"
-                                title="Distribute evenly vertically"
-                                onClick={() => moveFocusedItems("y", getDistributedCoordinate, props)}
-                            >
-                                <VerticalDistributeIcon />
-                            </span>
-                        )}
-                    </div>,
-                ]
-    })
+                    {hasItemsToAlign && (
+                        <span
+                            className="icon"
+                            title="Align bottom"
+                            onClick={() => moveFocusedItems("y", getMaxCoordinate, props)}
+                        >
+                            <AlignVerticalBottomIcon />
+                        </span>
+                    )}
+                    {hasItemsToDistribute && (
+                        <span
+                            className="icon"
+                            title="Distribute evenly vertically"
+                            onClick={() => moveFocusedItems("y", getDistributedCoordinate, props)}
+                        >
+                            <VerticalDistributeIcon />
+                        </span>
+                    )}
+                </div>,
+            ]
 }

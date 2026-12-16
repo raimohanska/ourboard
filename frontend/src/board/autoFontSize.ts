@@ -39,19 +39,21 @@ export function autoFontSize(
     let fullOptions = { ...defaultOptions, ...options }
 
     return L.view(
-        L.view(item, "type"),
-        L.view(item, getItemShape),
+        // Only notes fit their text to their shape
+        L.view(item, (i) => (i.type === "note" ? getItemShape(i) : null)),
         L.view(item, "width"),
         L.view(item, "height"),
         fontSize,
         text,
-        (t, shape, w, h, fs, text) => {
-            if (t !== "note") return fs + "em"
+        // The text is measured in the element's font, and the element appears only after the first render
+        element,
+        (shape, w, h, fs, text, element) => {
+            if (!shape) return fs + "em"
 
             const width = shape === "round" ? Math.sqrt(w ** 2 / 2) : shape === "diamond" ? w / 2 : w
             const height = shape === "round" ? Math.sqrt(h ** 2 / 2) : shape === "diamond" ? h / 2 : h
 
-            const referenceFont = getElementFont(element.get())
+            const referenceFont = getElementFont(element)
             const plainText = toPlainText(text)
             const split = plainText.split(/\s/)
             const words = split

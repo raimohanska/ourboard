@@ -1,4 +1,3 @@
-import { h } from "harmaja"
 import { ResetZoomIcon, ZoomInIcon, ZoomOutIcon } from "../../components/Icons"
 import { ZoomAndScrollControls } from "../board-scroll-and-zoom"
 import { cx } from "../../components/cx"

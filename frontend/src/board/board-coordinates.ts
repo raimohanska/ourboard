@@ -1,4 +1,3 @@
-import { componentScope } from "harmaja"
 import * as _ from "lodash"
 import * as L from "lonna"
 import { add, Coordinates, origin, subtract } from "../../../common/src/geometry"
@@ -17,6 +16,7 @@ export type BoardCoordinates = Coordinates
 export type BoardCoordinateHelper = ReturnType<typeof boardCoordinateHelper>
 
 export function boardCoordinateHelper(
+    scope: L.Scope,
     containerElem: L.Property<HTMLElement | null>,
     scrollElem: L.Property<HTMLElement | null>,
     boardElem: L.Property<HTMLElement | null>,
@@ -135,7 +135,7 @@ export function boardCoordinateHelper(
 
     const scrollEvent = scrollElem.pipe(
         L.changes,
-        L.flatMapLatest((el) => L.fromEvent(el, "scroll"), componentScope()),
+        L.flatMapLatest((el) => L.fromEvent(el, "scroll"), scope),
     )
     const updateEvent = L.merge(scrollEvent, L.changes(zoom), L.changes(currentPageCoordinates))
 

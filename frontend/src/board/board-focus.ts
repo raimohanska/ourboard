@@ -1,4 +1,4 @@
-import { HarmajaChild } from "harmaja"
+import { ComponentChild } from "preact"
 import { Board, Connection, findConnection, findItem, Id, Item } from "../../../common/src/domain"
 import { difference, emptySet } from "../../../common/src/sets"
 
@@ -7,7 +7,7 @@ export type BoardFocus =
     | { status: "selected"; itemIds: Set<Id>; connectionIds: Set<Id> }
     | { status: "dragging"; itemIds: Set<Id>; connectionIds: Set<Id> }
     | { status: "editing"; itemId: Id }
-    | { status: "adding"; element: HarmajaChild; item: Item }
+    | { status: "adding"; element: ComponentChild; item: Item }
     | { status: "connection-adding" }
 
 export function getSelectedItemIds(f: BoardFocus): Set<Id> {

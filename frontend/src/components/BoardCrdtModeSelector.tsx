@@ -1,4 +1,3 @@
-import { Fragment, h } from "harmaja"
 import * as L from "lonna"
 import { Checkbox } from "./components"
 import styles from "./BoardCrdtModeSelector.module.css"

@@ -1,5 +1,3 @@
-import * as H from "harmaja"
-import { componentScope } from "harmaja"
 import _, { clamp } from "lodash"
 import * as L from "lonna"
 import { Board } from "../../../common/src/domain"
@@ -18,6 +16,7 @@ export function nonNull<A>(x: A | null | undefined): x is A {
 export type ZoomAndScrollControls = ReturnType<typeof boardScrollAndZoomHandler>
 
 export function boardScrollAndZoomHandler(
+    scope: L.Scope,
     board: L.Property<Board>,
     boardElement: L.Property<HTMLElement | null>,
     scrollElement: L.Property<HTMLElement | null>,
@@ -30,9 +29,9 @@ export function boardScrollAndZoomHandler(
         L.filter(nonNull),
         L.flatMapLatest(
             (el) => L.fromEvent(el, "scroll").pipe(L.map(() => ({ x: el.scrollLeft, y: el.scrollTop }))),
-            componentScope(),
+            scope,
         ),
-        L.toProperty(G.origin as { x: number; y: number }, componentScope()),
+        L.toProperty(G.origin as { x: number; y: number }, scope),
     )
 
     const scrollAndZoom = L.combine(scrollPos, zoom, (s, zoom) => ({ ...s, zoom }))
@@ -45,7 +44,7 @@ export function boardScrollAndZoomHandler(
 
     const boardIsNonEmpty = board.pipe(L.map((b) => b.name !== ""))
     L.view(scrollElement, boardElement, localStorageKey, boardIsNonEmpty, (el, be, key, neb) => ({ el, be, key, neb }))
-        .pipe(L.applyScope(componentScope()))
+        .pipe(L.applyScope(scope))
         .forEach(({ el, be, key, neb }) => {
             if (el && be && key && neb) {
                 const storedScrollAndZoom = localStorage[key]
@@ -63,20 +62,21 @@ export function boardScrollAndZoomHandler(
             }
         })
 
-    scrollAndZoom.pipe(L.changes, L.debounce(100), L.applyScope(componentScope())).forEach((s) => {
+    scrollAndZoom.pipe(L.changes, L.debounce(100), L.applyScope(scope)).forEach((s) => {
         //console.log("Store position for board", localStorageKey.get())
         localStorage[localStorageKey.get()] = JSON.stringify({ ...s, zoom: s.zoom.zoom * s.zoom.quickZoom })
     })
 
     const changes = L.merge(
-        L.fromEvent(window, "resize"),
+        // A merged stream lives in the scope of its first stream, so this one must not be global
+        L.fromEvent(window, "resize").pipe(L.applyScope(scope)),
         scrollPos.pipe(L.changes),
         L.changes(boardElement),
         L.changes(zoom),
     )
 
     const viewRectProp = changes.pipe(
-        L.throttle(0, componentScope()), // without the throttle/delay the rects below are not set correctly yet
+        L.throttle(0, scope), // without the throttle/delay the rects below are not set correctly yet
         L.toStatelessProperty(() => {
             const boardRect = boardElement.get()?.getBoundingClientRect()
             const viewRect = scrollElement.get()?.getBoundingClientRect()
@@ -90,7 +90,7 @@ export function boardScrollAndZoomHandler(
                 height: coordinateHelper.pxToEm(viewRect.height),
             }
         }),
-        L.cached(componentScope()),
+        L.cached(scope),
     )
 
     const viewRect = L.atom(viewRectProp, (newRect) => {
@@ -139,7 +139,7 @@ export function boardScrollAndZoomHandler(
     const MAX_ZOOM = 10
     const MIN_ZOOM = 0.1
 
-    zoom.pipe(L.changes, L.debounce(50, componentScope())).forEach((z) => {
+    zoom.pipe(L.changes, L.debounce(50, scope)).forEach((z) => {
         if (z.quickZoom !== 1 && !scaleStart) {
             const newZoom = clamp(z.zoom * z.quickZoom, MIN_ZOOM, MAX_ZOOM)
             zoom.set({ zoom: newZoom, quickZoom: 1 })
@@ -222,18 +222,18 @@ export function boardScrollAndZoomHandler(
         adjustZoom({ setZoom: 1 }, adjustMode)
     }
 
-    H.onMount(() => {
+    scope.subscribe(() => {
         // have to use this for chrome: https://stackoverflow.com/questions/42101723/unable-to-preventdefault-inside-passive-event-listener
         document.addEventListener("wheel", wheelZoomHandler, { passive: false })
         document.addEventListener("gesturestart", onGestureStart)
         document.addEventListener("gesturechange", onGestureChange)
         document.addEventListener("gestureend", onGestureEnd)
-    })
-    H.onUnmount(() => {
-        document.removeEventListener("wheel", wheelZoomHandler)
-        document.removeEventListener("gesturestart", onGestureStart)
-        document.removeEventListener("gesturechange", onGestureChange)
-        document.removeEventListener("gestureend", onGestureChange)
+        return () => {
+            document.removeEventListener("wheel", wheelZoomHandler)
+            document.removeEventListener("gesturestart", onGestureStart)
+            document.removeEventListener("gesturechange", onGestureChange)
+            document.removeEventListener("gestureend", onGestureEnd)
+        }
     })
     return {
         viewRect,

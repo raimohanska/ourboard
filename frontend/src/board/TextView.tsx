@@ -1,7 +1,7 @@
-import { h } from "harmaja"
 import * as L from "lonna"
 import { AccessLevel, Board, canWrite, getItemBackground, TextItem } from "../../../common/src/domain"
 import { emptySet } from "../../../common/src/sets"
+import { memo, useOnce, useProperty } from "../components/hooks"
 import { HTMLEditableSpan } from "../components/HTMLEditableSpan"
 import { Dispatch } from "../store/board-store"
 import { autoFontSize } from "./autoFontSize"
@@ -24,7 +24,7 @@ interface TextViewProps {
     element: L.Property<HTMLElement | null>
 }
 
-export function TextView({
+export const TextView = memo(function TextView({
     className,
     id,
     item,
@@ -37,46 +37,45 @@ export function TextView({
     accessLevel,
     element,
 }: TextViewProps) {
-    const textAtom = L.atom(L.view(item, "text"), (text) =>
-        dispatch({ action: "item.update", boardId: board.get().id, items: [{ id, text }] }),
-    )
-    const showCoords = false
-
-    const setEditing = (e: boolean) => {
-        if (toolController.tool.get() === "connect") return // Don't switch to editing in middle of connecting
-        dispatch({ action: "item.front", boardId: board.get().id, itemIds: [id] })
-        focus.set(
-            e
-                ? { status: "editing", itemId: id }
-                : { status: "selected", itemIds: new Set([id]), connectionIds: emptySet() },
-        )
-    }
-    const color = L.view(item, getItemBackground, contrastingColor)
-    const fontSize = autoFontSize(
-        item,
-        L.view(item, (i) => (i.fontSize ? i.fontSize : 1)),
-        L.view(item, "text"),
-        coordinateHelper,
-        element,
-    )
+    const { textAtom, editingThis, editable, color, fontSize } = useOnce(() => {
+        const setEditing = (e: boolean) => {
+            if (toolController.tool.get() === "connect") return // Don't switch to editing in middle of connecting
+            dispatch({ action: "item.front", boardId: board.get().id, itemIds: [id] })
+            focus.set(
+                e
+                    ? { status: "editing", itemId: id }
+                    : { status: "selected", itemIds: new Set([id]), connectionIds: emptySet() },
+            )
+        }
+        return {
+            textAtom: L.atom(L.view(item, "text"), (text) =>
+                dispatch({ action: "item.update", boardId: board.get().id, items: [{ id, text }] }),
+            ),
+            editingThis: L.atom(
+                L.view(itemFocus, (f) => f === "editing"),
+                setEditing,
+            ),
+            editable: L.view(accessLevel, canWrite),
+            color: L.view(item, getItemBackground, contrastingColor),
+            fontSize: autoFontSize(
+                item,
+                L.view(item, (i) => (i.fontSize ? i.fontSize : 1)),
+                L.view(item, "text"),
+                coordinateHelper,
+                element,
+            ),
+        }
+    })
+    const currentFontSize = useProperty(fontSize)
+    const currentColor = useProperty(color)
     return (
         <span
             className={className}
             data-test="item-text-editor"
-            onDoubleClick={(e) => e.stopPropagation()}
-            style={L.combineTemplate({ fontSize, color })}
+            onDblClick={(e) => e.stopPropagation()}
+            style={{ fontSize: currentFontSize, color: currentColor }}
         >
-            <HTMLEditableSpan
-                {...{
-                    value: textAtom,
-                    editingThis: L.atom(
-                        L.view(itemFocus, (f) => f === "editing"),
-                        setEditing,
-                    ),
-                    editable: L.view(accessLevel, canWrite),
-                }}
-            />
-            {showCoords && <small>{L.view(item, (p) => Math.floor(p.x) + ", " + Math.floor(p.y))}</small>}
+            <HTMLEditableSpan {...{ value: textAtom, editingThis, editable }} />
         </span>
     )
-}
+})

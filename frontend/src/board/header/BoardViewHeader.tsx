@@ -1,9 +1,9 @@
-import { Fragment, h } from "harmaja"
-import { getNavigator } from "harmaja-router"
 import * as L from "lonna"
+import { VNode } from "preact"
 import { AccessLevel, Board, EventFromServer, UserSessionInfo } from "../../../../common/src/domain"
-import { Routes, createBoardAndNavigate } from "../../board-navigation"
+import { createBoardAndNavigate } from "../../board-navigation"
 import { EditableSpan } from "../../components/EditableSpan"
+import { useOnce, useProperty } from "../../components/hooks"
 import { Dispatch } from "../../store/board-store"
 import { UserSessionState, defaultAccessPolicy } from "../../store/user-session-store"
 import { BackToAllBoardsLink } from "../toolbars/BackToAllBoardsLink"
@@ -30,17 +30,20 @@ export function BoardViewHeader({
     accessLevel: L.Property<AccessLevel>
     sessionState: L.Property<UserSessionState>
     dispatch: Dispatch
-    modalContent: L.Atom<JSX.Element | null>
+    modalContent: L.Atom<VNode | null>
     eventsFromServer: L.EventStream<EventFromServer>
     viewRect: L.Property<Rect>
     online: L.Property<boolean>
 }) {
-    const editingAtom = L.atom(false)
-    const nameAtom = L.atom(
-        L.view(board, (board) => board.name || ""),
-        (newName) => dispatch({ action: "board.rename", boardId: board.get().id, name: newName }),
-    )
-    const navigator = getNavigator<Routes>()
+    const { editingAtom, nameAtom } = useOnce(() => ({
+        editingAtom: L.atom(false),
+        nameAtom: L.atom(
+            L.view(board, (board) => board.name || ""),
+            (newName) => dispatch({ action: "board.rename", boardId: board.get().id, name: newName }),
+        ),
+    }))
+    const readOnly = useProperty(accessLevel) === "read-only"
+    const name = useProperty(nameAtom)
     function makeCopy() {
         const newBoard = {
             id: uuid.v4(),
@@ -48,7 +51,7 @@ export function BoardViewHeader({
             templateId: board.get().id,
             accessPolicy: defaultAccessPolicy(sessionState.get(), false),
         }
-        createBoardAndNavigate(newBoard, dispatch, navigator, eventsFromServer)
+        createBoardAndNavigate(newBoard, dispatch, eventsFromServer)
     }
 
     return (
@@ -56,43 +59,32 @@ export function BoardViewHeader({
             <span className={styles.logoArea}>
                 <BackToAllBoardsLink className={styles.backLink} />
             </span>
-            {L.view(
-                board,
-                (b) => !!b,
-                (b) =>
-                    b && (
-                        <>
-                            <span data-test="board-name" className={styles.boardInfo}>
-                                <span className={styles.boardName}>
-                                    {L.view(accessLevel, (l) =>
-                                        l === "read-only" ? (
-                                            <span>
-                                                {nameAtom} <small className={styles.readOnly}>read-only</small>
-                                            </span>
-                                        ) : (
-                                            <EditableSpan value={nameAtom} editingThis={editingAtom} />
-                                        ),
-                                    )}
-                                </span>
-                                <ForkButton onClick={makeCopy} />
-                                <ShareButton
-                                    onClick={() =>
-                                        modalContent.set(
-                                            <SharingModalDialog
-                                                {...{
-                                                    board,
-                                                    sessionState,
-                                                    dismiss: () => modalContent.set(null),
-                                                    dispatch,
-                                                }}
-                                            />,
-                                        )
-                                    }
-                                />
-                            </span>
-                        </>
-                    ),
-            )}
+            <span data-test="board-name" className={styles.boardInfo}>
+                <span className={styles.boardName}>
+                    {readOnly ? (
+                        <span>
+                            {name} <small className={styles.readOnly}>read-only</small>
+                        </span>
+                    ) : (
+                        <EditableSpan value={nameAtom} editingThis={editingAtom} />
+                    )}
+                </span>
+                <ForkButton onClick={makeCopy} />
+                <ShareButton
+                    onClick={() =>
+                        modalContent.set(
+                            <SharingModalDialog
+                                {...{
+                                    board,
+                                    sessionState,
+                                    dismiss: () => modalContent.set(null),
+                                    dispatch,
+                                }}
+                            />,
+                        )
+                    }
+                />
+            </span>
             <span className={styles.rightPanel}>
                 <OtherUsersView
                     usersOnBoard={usersOnBoard}

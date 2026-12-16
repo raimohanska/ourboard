@@ -1,59 +1,63 @@
-import { h } from "harmaja"
 import * as L from "lonna"
-import { BoardCoordinateHelper } from "./board-coordinates"
 import { Board } from "../../../common/src/domain"
-import { BoardFocus } from "./board-focus"
-import { onBoardItemDrag } from "./item-drag"
-import { Dispatch } from "../store/board-store"
-import { canMove } from "./board-permissions"
 import { cx } from "../components/cx"
+import { memo, useOnce, useProperty } from "../components/hooks"
+import { Dispatch } from "../store/board-store"
+import { BoardCoordinateHelper } from "./board-coordinates"
+import { BoardFocus } from "./board-focus"
+import { canMove } from "./board-permissions"
+import { onBoardItemDrag } from "./item-drag"
 import styles from "./SelectionBorder.module.css"
 
 type Horizontal = "left" | "right"
 type Vertical = "top" | "bottom"
 const borderOffset = 0.25
 
-export const SelectionBorder = ({
-    id,
-    board,
-    coordinateHelper,
-    focus,
-    dispatch,
-}: {
+type SelectionBorderProps = {
     id: string
     coordinateHelper: BoardCoordinateHelper
     focus: L.Atom<BoardFocus>
     board: L.Property<Board>
     dispatch: Dispatch
-}) => {
-    const item = L.view(board, (b) => b.items[id])
-    const style = L.view(item, (i) => {
-        return {
-            top: -borderOffset + "rem",
-            left: -borderOffset + "rem",
-            height: `calc(${i.height}em + 2 * ${borderOffset}rem)`,
-            width: `calc(${i.width}em + 2 * ${borderOffset}rem)`,
-            transform: `translate(${i.x}em, ${i.y}em)`,
-        }
-    })
+}
 
-    return L.view(
-        item,
-        (i) => !i.hidden && canMove(i),
-        (m) =>
-            m ? (
-                <span className={styles.selection} style={style}>
-                    <span className={cx(styles.corner, styles.top, styles.left)}></span>
-                    <DragCorner {...{ horizontal: "left", vertical: "top" }} />
-                    <DragCorner {...{ horizontal: "left", vertical: "bottom" }} />
-                    <DragCorner {...{ horizontal: "right", vertical: "top" }} />
-                    <DragCorner {...{ horizontal: "right", vertical: "bottom" }} />
-                </span>
-            ) : null,
+export const SelectionBorder = memo((props: SelectionBorderProps) => {
+    const { id, board } = props
+    const item = useProperty(useOnce(() => L.view(board, (b) => b.items[id])))
+    if (!item || item.hidden || !canMove(item)) return null
+
+    return (
+        <span
+            className={styles.selection}
+            style={{
+                top: -borderOffset + "rem",
+                left: -borderOffset + "rem",
+                height: `calc(${item.height}em + 2 * ${borderOffset}rem)`,
+                width: `calc(${item.width}em + 2 * ${borderOffset}rem)`,
+                transform: `translate(${item.x}em, ${item.y}em)`,
+            }}
+        >
+            <span className={cx(styles.corner, styles.top, styles.left)}></span>
+            <DragCorner {...props} horizontal="left" vertical="top" />
+            <DragCorner {...props} horizontal="left" vertical="bottom" />
+            <DragCorner {...props} horizontal="right" vertical="top" />
+            <DragCorner {...props} horizontal="right" vertical="bottom" />
+        </span>
     )
+})
 
-    function DragCorner({ vertical, horizontal }: { vertical: Vertical; horizontal: Horizontal }) {
-        const ref = (e: HTMLElement) =>
+const DragCorner = memo(
+    ({
+        id,
+        board,
+        coordinateHelper,
+        focus,
+        dispatch,
+        vertical,
+        horizontal,
+    }: SelectionBorderProps & { vertical: Vertical; horizontal: Horizontal }) => {
+        const ref = useOnce(() => (e: HTMLElement | null) => {
+            if (!e) return
             onBoardItemDrag(
                 e,
                 id,
@@ -114,6 +118,7 @@ export const SelectionBorder = ({
                     }
                 },
             )
+        })
 
         return (
             <span
@@ -123,5 +128,5 @@ export const SelectionBorder = ({
                 data-test={`resize-handle-${vertical}-${horizontal}`}
             />
         )
-    }
-}
+    },
+)

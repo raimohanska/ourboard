@@ -1,9 +1,10 @@
-import { h, Fragment, HarmajaChild } from "harmaja"
 import * as L from "lonna"
+import { ComponentChild } from "preact"
 import { Board, Item, newContainer, newSimilarNote, newText, Note } from "../../../../common/src/domain"
 import { BoardFocus } from "../board-focus"
 import { Tool } from "../tool-selection"
 import { cx } from "../../components/cx"
+import { useProperty } from "../../components/hooks"
 import styles from "./MainToolBar.module.css"
 
 export const PaletteView = ({
@@ -86,8 +87,8 @@ export const NewNote = ({
     focus: L.Atom<BoardFocus>
     tool: L.Atom<Tool>
 }) => {
-    const color = L.view(latestNote, "color")
-    const cornerColor = L.view(color, (c) => lightenDarkenColor(c, -20))
+    const color = useProperty(latestNote).color
+    const cornerColor = lightenDarkenColor(color, -20)
 
     const noteColor = color
     const svg = () => (
@@ -172,11 +173,11 @@ export const NewItem = ({
     tooltip: string
     createItem: () => Item
     focus: L.Atom<BoardFocus>
-    svg: () => HarmajaChild
+    svg: () => ComponentChild
     addItem: (i: Item) => void
     tool: L.Atom<Tool>
 }) => {
-    const startAdd = (e: JSX.UIEvent) => {
+    const startAdd = (e: UIEvent) => {
         focus.set({ status: "adding", element: svg(), item: createItem() })
         tool.set(type)
         e.preventDefault()
@@ -185,16 +186,15 @@ export const NewItem = ({
     const onEndDrag = () => {
         addItem(createItem())
     }
+    const currentTool = useProperty(tool)
     return (
         <span
-            className={L.view(tool, (t) =>
-                cx(
-                    styles.tool,
-                    styles.newItem,
-                    type === "container" && styles.newContainer,
-                    type === "text" && styles.newText,
-                    t === type && styles.active,
-                ),
+            className={cx(
+                styles.tool,
+                styles.newItem,
+                type === "container" && styles.newContainer,
+                type === "text" && styles.newText,
+                currentTool === type && styles.active,
             )}
             onClick={startAdd}
             onTouchStart={startAdd}
