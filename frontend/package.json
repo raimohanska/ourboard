@@ -46,6 +46,7 @@
     "tsc:watch": "tsc --watch --noEmit"
   },
   "devDependencies": {
+    "@prefresh/vite": "^4.0.2",
     "@types/uuid": "^8.3.0",
     "npm-run-all": "^4.1.5",
     "typescript": "catalog:",

@@ -999,6 +999,13 @@
         "version": "1.4.15"
       }
     },
+    "@jridgewell/sourcemap-codec@npm:^1.6.0": {
+      "checksum": "5ef63050196d5bca699c17e516435cb15cb207c8441c3e261c43d61f8a71278b3ced6b482966d1907c091227de4055d9dd8010edc9c5ff99683644a8939a3442",
+      "resolution": {
+        "resolution": "@jridgewell/sourcemap-codec@npm:1.6.0",
+        "version": "1.6.0"
+      }
+    },
     "@oxc-project/types@npm:=0.156.0": {
       "checksum": "afbaa4431c0b7798c14f2d37dccce16934145888541148e346307b6f0623df4e3da05bc4358aea004350cedd3831c2a60b8852c129a4e28dca866e987c87ce29",
       "resolution": {
@@ -1014,6 +1021,64 @@
         "dependencies": {
           "playwright": "1.64.1"
         }
+      }
+    },
+    "@prefresh/core@npm:1.5.11": {
+      "checksum": "658b30d1f77f4017c5f2c891dff56a3bd7c2ec77d00f28f122ae5fe91d45e61a63b70716baa7fda5f51b88ff6962ab1b80206be7c217003a00351e9a1f207cd4",
+      "resolution": {
+        "resolution": "@prefresh/core@npm:1.5.11",
+        "version": "1.5.11",
+        "peerDependencies": {
+          "preact": "^10.0.0 || ^11.0.0-0"
+        }
+      }
+    },
+    "@prefresh/rolldown@npm:0.1.0": {
+      "checksum": "c02c7344a97111736dec30660953f5ec0b96ebc2f4bde5e8f12b8752eaa47df9a85e4dad2a688258631097ea1eed46e2e4670ea1b27fb9df71d16c31dcaa2bdd",
+      "resolution": {
+        "resolution": "@prefresh/rolldown@npm:0.1.0",
+        "version": "0.1.0",
+        "dependencies": {
+          "oxc-unshadowed-visitor": "^0.0.1",
+          "rolldown-string": "^0.3.0"
+        },
+        "peerDependencies": {
+          "rolldown": "^1.0.0-rc.12",
+          "vite": "^8.0.0"
+        },
+        "optionalPeerDependencies": [
+          "vite"
+        ]
+      }
+    },
+    "@prefresh/utils@npm:1.2.1": {
+      "checksum": "d32bb5b3683e597965eab822a047dc1f3a3302e066dd84dbedc1314ebcb555de9a382b0ef43ac23e82da88155feb2765c3adc9a630df866e0137302506825e53",
+      "resolution": {
+        "resolution": "@prefresh/utils@npm:1.2.1",
+        "version": "1.2.1"
+      }
+    },
+    "@prefresh/vite@npm:^4.0.2": {
+      "checksum": "ae367f0184cc0b88d4eff00ee491d112cf2511ebeb9b94bab999618fb61cf73acc97f912f0a9b7626bf623ce3627569f9fee4dd712a078e702bc8090d2910b92",
+      "resolution": {
+        "resolution": "@prefresh/vite@npm:4.0.2",
+        "version": "4.0.2",
+        "dependencies": {
+          "@prefresh/core": "1.5.11",
+          "@prefresh/rolldown": "0.1.0",
+          "@prefresh/utils": "1.2.1",
+          "@rollup/pluginutils": "^4.2.1"
+        },
+        "peerDependencies": {
+          "@babel/core": "^7.22.1 || ^8.0.0",
+          "@prefresh/babel-plugin": "^0.5.2",
+          "preact": "^10.4.0 || ^11.0.0-0",
+          "vite": ">=2.0.0"
+        },
+        "optionalPeerDependencies": [
+          "@babel/core",
+          "@prefresh/babel-plugin"
+        ]
       }
     },
     "@rolldown/binding-android-arm-eabi@npm:1.2.16": {
@@ -1264,6 +1329,17 @@
       "resolution": {
         "resolution": "@rolldown/pluginutils@npm:1.0.1",
         "version": "1.0.1"
+      }
+    },
+    "@rollup/pluginutils@npm:^4.2.1": {
+      "checksum": "d2c1c44078f71d913ef4ee6e70c6057b9437af32d0c7a157dc763646e9600d91b2d71ce70705d5793056f956afc748ac11a3ca201e2335acf6bfbcaa967f2c91",
+      "resolution": {
+        "resolution": "@rollup/pluginutils@npm:4.2.1",
+        "version": "4.2.1",
+        "dependencies": {
+          "estree-walker": "^2.0.1",
+          "picomatch": "^2.2.2"
+        }
       }
     },
     "@rollup/rollup-android-arm-eabi@npm:4.12.0": {
@@ -4054,6 +4130,13 @@
         "version": "4.0.1"
       }
     },
+    "estree-walker@npm:^2.0.1": {
+      "checksum": "5905017633da4ee86830746f3ba29c84275ace900ffb75dc824dd649799c748dc17f38278a23ccf2f0e87c52057cd1a00c68c20eb82b224b4527341dfe77416c",
+      "resolution": {
+        "resolution": "estree-walker@npm:2.0.2",
+        "version": "2.0.2"
+      }
+    },
     "estree-walker@npm:^3.0.3": {
       "checksum": "89cbf6258153fde8528074772d064f445527324e468fd7c4072249ce14860a2487c33cf260da452d8a9a98373827e2e2b2a0fb1d5698fd96b5b5cfa99e10dae5",
       "resolution": {
@@ -6255,6 +6338,16 @@
         }
       }
     },
+    "magic-string@npm:^1.0.0": {
+      "checksum": "e8f4f9cb19916f155c25213f82ddd0f126e7fd007843960abfad1e1963242fb0179aa9cc250d0a301212e1d8ddcaa193d17b9f2ad79c7bc2988fd3940b13e13f",
+      "resolution": {
+        "resolution": "magic-string@npm:1.5.0",
+        "version": "1.5.0",
+        "dependencies": {
+          "@jridgewell/sourcemap-codec": "^1.6.0"
+        }
+      }
+    },
     "make-dir@npm:^3.0.0": {
       "checksum": "00347599bd7e9221d5f91ed2d0840dd39a5fd1179396927ca2dd6433f2738c84bf7fc5d659c62a09f8d7fcaff0cf32d816a6a8e93363587406fb8101d434e668",
       "resolution": {
@@ -6875,6 +6968,21 @@
         "version": "1.2.0"
       }
     },
+    "oxc-unshadowed-visitor@npm:^0.0.1": {
+      "checksum": "3cc360cb15410d8672408ff6fa85d7402daeb26b10655b3dafc55d4d7e9c74257a8d638e21538cd3ee532ce69000e94273c82b1f7046b990928744c4d297c4f3",
+      "resolution": {
+        "resolution": "oxc-unshadowed-visitor@npm:0.0.1",
+        "version": "0.0.1",
+        "peerDependencies": {
+          "oxc-parser": "^0.121.0",
+          "rolldown": "^1.0.0-rc.12"
+        },
+        "optionalPeerDependencies": [
+          "oxc-parser",
+          "rolldown"
+        ]
+      }
+    },
     "p-cancelable@npm:^1.0.0": {
       "checksum": "a48a9208abb7ad49e45a1d1963d34cfcab0fa7993dcff270133809efaea2332b2854d95d0794a393c0763bccf4aac19ecdb3b90f7395e999e2b448cb6763b801",
       "resolution": {
@@ -7190,6 +7298,13 @@
       "resolution": {
         "resolution": "picomatch@npm:2.2.2",
         "version": "2.2.2"
+      }
+    },
+    "picomatch@npm:^2.2.2": {
+      "checksum": "886ada58e25e778308464b157c2760e896bcdd47a5c33b9c353e5ca698026d6664141382aa22eb2e6fd0c3ff65939924faa0de9fa1c2bbf0af4939a00b5feee2",
+      "resolution": {
+        "resolution": "picomatch@npm:2.3.2",
+        "version": "2.3.2"
       }
     },
     "picomatch@npm:^4.0.4, picomatch@npm:^4.0.7": {
@@ -7999,6 +8114,7 @@
         "resolution": "rboard-frontend@workspace:rboard-frontend",
         "version": "1.0.0",
         "dependencies": {
+          "@prefresh/vite": "^4.0.2",
           "@types/cookie": "^0.4.0",
           "@types/email-validator": "^1.0.6",
           "@types/js-cookie": "^3.0.6",
@@ -8289,6 +8405,22 @@
           "@rolldown/binding-openharmony-arm64",
           "@rolldown/binding-win32-arm64-msvc",
           "@rolldown/binding-win32-x64-msvc"
+        ]
+      }
+    },
+    "rolldown-string@npm:^0.3.0": {
+      "checksum": "957572d94dfff68eda3131a82fccfaeae94e942279ff2d7c53332c9039dd54c4dd29df1a498e48a30a50418c7d2600644b21a7bffccd2db6ad10368c53be204e",
+      "resolution": {
+        "resolution": "rolldown-string@npm:0.3.1",
+        "version": "0.3.1",
+        "dependencies": {
+          "magic-string": "^1.0.0"
+        },
+        "peerDependencies": {
+          "rolldown": "*"
+        },
+        "optionalPeerDependencies": [
+          "rolldown"
         ]
       }
     },
