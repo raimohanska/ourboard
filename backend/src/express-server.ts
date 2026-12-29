@@ -88,6 +88,10 @@ export const startExpressServer = (httpPort?: number, httpsPort?: number): (() =
                     })
                     .on("error", (err) => res.status(500).send(err.message))
             })
+            // Without this handler, an address that can't be reached stops the whole server.
+            .on("error", () => {
+                if (!res.headersSent) res.sendStatus(502)
+            })
             .end()
     })
 
