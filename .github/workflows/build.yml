@@ -2,7 +2,7 @@ name: build
 on: [push]
 jobs:
     test:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04
         services:
             postgres:
                 image: postgres:12
@@ -50,7 +50,7 @@ jobs:
                   path: |
                       playwright/results
     lint:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04
         steps:
             - uses: actions/checkout@v7
             - name: Use the project Node.js version
@@ -63,7 +63,7 @@ jobs:
               run: yarn lint
     docker-image:
         needs: test
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04
         if: github.ref == 'refs/heads/master'
         steps:
             - uses: actions/checkout@v7
