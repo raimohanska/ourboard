@@ -35,12 +35,15 @@ export const startExpressServer = (httpPort?: number, httpsPort?: number): (() =
             res.redirect("/")
         })
     }
-    app.get("/test-callback", async (req, res) => {
-        const cookies = new Cookies(req, res)
-        const returnTo = cookies.get("returnTo") || "/"
-        setAuthenticatedUser(req, res, { domain: null, email: "ourboardtester@test.com", name: "Ourboard tester" })
-        res.redirect(returnTo)
-    })
+    // Logs anyone in without a password. Only for automated tests and local development.
+    if (process.env.ENABLE_TEST_LOGIN === "true") {
+        app.get("/test-callback", async (req, res) => {
+            const cookies = new Cookies(req, res)
+            const returnTo = cookies.get("returnTo") || "/"
+            setAuthenticatedUser(req, res, { domain: null, email: "ourboardtester@test.com", name: "Ourboard tester" })
+            res.redirect(returnTo)
+        })
+    }
 
     possiblyRequireAuth(app)
 
