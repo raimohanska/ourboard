@@ -53,11 +53,12 @@ export const startExpressServer = (httpPort?: number, httpsPort?: number): (() =
     if (config.storageBackend.type === "LOCAL") {
         const localDirectory = config.storageBackend.directory
         app.put("/assets/:id", (req, res) => {
-            if (!req.params.id) {
+            // The id is a plain name (the client uses an MD5 hash). Express decodes %2F, so never allow a path here.
+            if (!/^[A-Za-z0-9_-]+$/.test(req.params.id)) {
                 return res.sendStatus(400)
             }
 
-            const w = fs.createWriteStream(localDirectory + "/" + req.params.id)
+            const w = fs.createWriteStream(path.join(localDirectory, req.params.id))
 
             req.pipe(w)
 
