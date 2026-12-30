@@ -81,7 +81,13 @@ export const startExpressServer = (httpPort?: number, httpsPort?: number): (() =
 
         protocol
             .request(src, (upstreamResponse) => {
-                res.writeHead(upstreamResponse.statusCode!, upstreamResponse.headers)
+                const status = upstreamResponse.statusCode ?? 0
+                const contentType = (upstreamResponse.headers["content-type"] ?? "").toLowerCase()
+                if (status !== 200 || !contentType.startsWith("image/") || contentType.startsWith("image/svg")) {
+                    upstreamResponse.resume()
+                    return res.sendStatus(502)
+                }
+                res.writeHead(status, { "content-type": contentType, "x-content-type-options": "nosniff" })
                 upstreamResponse
                     .pipe(res, {
                         end: true,
