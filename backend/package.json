@@ -60,7 +60,7 @@
     "lint": "echo 'No linting configured'"
   },
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "devDependencies": {
     "@types/express": "^4.17.7",
